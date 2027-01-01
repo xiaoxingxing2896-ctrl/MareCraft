@@ -1,9 +1,11 @@
 # MareCraft 重构交付说明
 
 交付日期：2027-01-02（Asia/Shanghai）  
-交付分支：`phase-8-delivery`（Phase 7 验收分支 `phase-7-acceptance` 的最终提交为 `84cb21d`；更早阶段分支见 `git log --all --oneline --decorate`）
+当前视觉改版分支：`redesign-server-portal`（基于 Phase 8 交付分支 `phase-8-delivery`；Phase 7 验收分支为 `84cb21d`；更早阶段分支见 `git log --all --oneline --decorate`）
 
 本项目按已确认的 D-01~D-08 与 Phase 0 文档完成 Phase 1–8 的**本地实现、构建与验收文档**。D-07 B：没有 Cloudflare 线上账号、域名、生产 D1 id 和真实 Resend key，因此**没有线上测试站链接**；线上测试站、真实邮件、HTTPS/Secure 实测和生产远程清理保持待测试/受阻并已如实标注。
+
+视觉方向参考 LeaderOS Minecraft demo 的 **Gale** 风格（深色蓝调游戏门户、全幅主视觉、深色卡片与蓝色强调），但不复用其图片、品牌、代码或字体素材；主视觉使用仓库内原创占位图 `public/images/gale-placeholder.svg`。
 
 ## 1. 现在就可以做什么
 
@@ -32,7 +34,7 @@ npm run preview -- --host 127.0.0.1 --port 4321
 |---|---|
 | `npm run check` | 142 个文件，0 errors / 0 warnings / 0 hints |
 | `npm test` | 11 个测试文件，48/48 |
-| `npm run test:e2e` | 72/72，约 8.5 分钟 |
+| `npm run test:e2e` | 73/73，约 7.2 分钟（Gale 结构改版后全量） |
 | `npm run check:production:local` | 通过 |
 | `npm run check:production` | 因 D1 仍是占位 id 按设计失败；替换真实生产 id 后应通过 |
 | `wrangler deploy --dry-run` | 通过（95 模块，上传 1058.85 KiB / gzip 283.56 KiB） |
@@ -64,6 +66,7 @@ npm run preview -- --host 127.0.0.1 --port 4321
 - **瓦片管理**：`/admin/tiles` 维度切换/统计/搜索、1024 PNG 严格解析、8MB、正负坐标文件名、本地预览、新增/替换 ETag 并发保护、同字节重传修订、覆盖层优先、删除确认、`tiles/uploads/` 隔离。
 - **生产运维工具**：`check:production`、`db:cleanup:test`、部署 dry-run、R2 重试日志、DEMO/测试数据明确标识。
 - **质量与文档**：axe 无障碍、键盘/减少动效、触屏仿真、缓存/安全头、内部链接爬取、重启持久化、R2 重试故障注入；测试指南、部署说明、状态跟踪、测试报告、设计系统、素材清单与交付索引。
+- **视觉改版**：Gale 风格深色蓝调皮肤、占位主视觉、蓝/深色卡片、管理页深色横幅、页脚深色门户样式；首页按 Gale 结构重排为全幅 Hero + 左侧内容流 / 右侧信息栏两栏布局；主题控件为单按钮循环 `跟随系统 → 浅色 → 深色 → 跟随系统`，首次访问不写 Cookie 时跟随系统。
 
 ## 4. D-01~D-08 最终执行口径
 
@@ -91,7 +94,7 @@ npm run preview -- --host 127.0.0.1 --port 4321
 | [UNCONNECTED_ASSETS.md](UNCONNECTED_ASSETS.md) | 尚未接入的真实素材与配置清单 |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 设计 token、组件、主题、响应式与阶段检查 |
 | [PROJECT_AUDIT.md](PROJECT_AUDIT.md) | Phase 0 审计与 D-01~D-08 确认记录 |
-| `reports/phase-1` 至 `reports/phase-7` | 各阶段本机截图/Playwright 报告（不进入 Git） |
+| `reports/phase-1` 至 `reports/phase-7`、`reports/redesign` | 各阶段本机截图、Gale 视觉改版截图与 Playwright 报告（不进入 Git） |
 
 核心代码目录：`src/pages`（页面与 API）、`src/lib`（存储/校验/权限/渲染）、`src/components`、`src/scripts`、`migrations`、`scripts`、`tests`。
 

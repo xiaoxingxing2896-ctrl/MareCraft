@@ -86,8 +86,25 @@ test.describe('Phase 4 transit viewer and editor', () => {
 
     const svgBox = await page.locator('.transit-svg').boundingBox();
     expect(svgBox).toBeTruthy();
-    const emptyX = svgBox!.x + svgBox!.width * 0.04;
-    const emptyY = svgBox!.y + svgBox!.height * 0.95;
+    const safePoint = await page.evaluate(({ x, y, width, height }) => {
+      for (let fy = 0.15; fy <= 0.9; fy += 0.05) {
+        for (let fx = 0.05; fx <= 0.95; fx += 0.05) {
+          const px = Math.round(x + width * fx);
+          const py = Math.round(y + height * fy);
+          const elements = document.elementsFromPoint(px, py);
+          if (
+            elements.some((element) => element.closest('.transit-svg')) &&
+            !elements.some((element) => element.closest('.transit-station'))
+          ) {
+            return { x: px, y: py };
+          }
+        }
+      }
+      return null;
+    }, svgBox!);
+    expect(safePoint).toBeTruthy();
+    const emptyX = safePoint!.x;
+    const emptyY = safePoint!.y;
     await page.mouse.move(emptyX, emptyY);
     await page.mouse.down();
     await page.mouse.move(emptyX + 72, emptyY + 28, { steps: 5 });

@@ -224,3 +224,14 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 - [x] axe WCAG 2 A/AA：45 个页面/主题/视口组合 0 违规；light/dark/390px 截图与 reduced-motion 键盘检查通过。
 - [x] 移动端瓦片管理表格保留横向滚动容器；局部列在 390px 下可滚动查看，标题、统计、上传卡与操作不会被裁成不可达内容。
 - [x] 机制：`npm run check`（142 文件，0 errors/warnings/hints）；Vitest 48/48；Playwright 72/72（2027-01-02 本地通过）；axe 仅自动化 A/AA，实体触屏与屏幕阅读器人工流程未验证。
+
+## 17. Gale 风格视觉改版
+
+- [x] 参考范围：`demo.leaderos.net/games/minecraft` 的 Gale 主题；只采用“深色蓝调游戏门户 + 全幅主视觉 + 强蓝色 CTA + 深色内容卡/侧栏信息”的视觉语言，不复制 LeaderOS 的图片、品牌、代码或字体素材。
+- [x] 色彩：浅色 `#edf4fa` 底/白卡片/深蓝文字/蓝 `#0d6eb8` 强调；深色 `#060b12` 底/`#0c141f` 卡片/浅色文字/亮蓝 `#58b9ff` 强调。主按钮使用深蓝渐变与白色文字，确保对比度。
+- [x] Header：玻璃质感顶栏、品牌标志、居中导航、圆角活动态；右侧为单按钮主题控件与账户入口。移动端仍使用原生 `details` 菜单与同一主题按钮。
+- [x] 主题控件：一个按钮循环 `跟随系统 → 浅色 → 深色 → 跟随系统`，首次访问无 Cookie 时跟随系统，点击后写 `mc_theme` Cookie；保留 README 的三态能力，不使用下拉菜单和客户端脚本。
+- [x] 首页：全幅 Gale 风格 Hero（原创占位图 `public/images/gale-placeholder.svg`）、DEMO 主视觉标识、半透明服务器状态条；Hero 下方改为 Gale 式两栏门户结构：左侧内容流（玩法特色横向大图卡 + 近期建设日志卡），右侧信息栏（服务器信息卡 + 四个入口卡）。保留全部入口、文案、DEMO 标识与数据来源，移除旧的右侧世界网格面板。
+- [x] 其他页面：`page-heading`、社区/地图/交通/Wiki 首页标题区、关于页 Banner 统一使用深蓝占位主视觉横幅；`portal-skin.css` 统一覆盖卡片、按钮、表单、空状态、管理台与深色页脚。
+- [x] 占位图仅为原创抽象方块场景，不是服务器实拍；关于页“非服务实拍”与首页“DEMO · 占位主视觉”继续明示。
+- [x] 验收：`npm run check` 142 文件 0 errors；Vitest 48/48；Playwright 73/73；axe 45 页/主题/视口组合 0 违规；首页/关于/Wiki/账户、light/dark、390px 截图位于 `reports/redesign`。

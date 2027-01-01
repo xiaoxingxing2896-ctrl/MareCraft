@@ -77,11 +77,11 @@ test.describe('Phase 7 keyboard and output safety acceptance', () => {
 
   test('guest login links preserve a target without nesting the login URL', async ({ page }) => {
     await page.goto('/account/login?redirect=%2Fmap');
-    const withTarget = await page.locator('.header-actions .account-links .text-link').getAttribute('href');
+    const withTarget = await page.locator('.header-actions .account-links .header-login').getAttribute('href');
     expect(new URL(withTarget!, 'https://example.invalid').searchParams.get('redirect')).toBe('/map');
 
     await page.goto('/account/login?error=invalid_credentials');
-    const plain = await page.locator('.header-actions .account-links .text-link').getAttribute('href');
+    const plain = await page.locator('.header-actions .account-links .header-login').getAttribute('href');
     const redirect = new URL(plain!, 'https://example.invalid').searchParams.get('redirect');
     expect(redirect).toBe('/account');
     expect(redirect).not.toContain('/account/login');

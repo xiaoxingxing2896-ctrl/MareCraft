@@ -427,7 +427,27 @@ Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交�
 
 交付文档没有把未提供的 Cloudflare 线上站点、真实 Resend 投递、HTTPS/Secure 实测、远程生产清理和边缘压缩写成已完成；它们分别保留在 AUTH-03/09/14、SEC-01、DEPLOY-06/07 与受阻的 DEPLOY-05。
 
-## 17. 当前结论
+## 17. Gale 风格视觉改版
 
-截至 Phase 8：Vitest 48/48、Playwright 72/72、Astro/客户端 TypeScript check 0 errors、Worker 构建与部署干跑成功。  
+参考 `demo.leaderos.net/games/minecraft` 的 Gale 主题进行纯视觉改版，未修改路由、API、D1/R2、权限、上传、编辑或数据存储逻辑。实现文件：
+
+- [src/styles/portal-skin.css](src/styles/portal-skin.css)：Gale 风格深色蓝调、Header/Hero/卡片/按钮/管理页横幅/页脚覆盖样式。
+- [public/images/gale-placeholder.svg](public/images/gale-placeholder.svg)：原创抽象方块场景占位图，不是服务器实拍。
+- [src/components/ThemeSwitcher.astro](src/components/ThemeSwitcher.astro)：主题下拉菜单改为单按钮循环 `跟随系统 → 浅色 → 深色 → 跟随系统`；首次访问不写 `mc_theme` Cookie 时跟随系统。
+- [src/pages/index.astro](src/pages/index.astro)：按 Gale 结构重排首页——全幅 Hero（增加“DEMO · 占位主视觉”标识和占位图说明）下方改为两栏：左侧内容流（带图玩法卡 + 近期建设），右侧信息栏（服务器信息 + 四个入口卡）；移除旧右侧世界网格面板，四个门户、玩法卡、近期建设、服务器信息全部保留。
+- [src/layouts/BaseLayout.astro](src/layouts/BaseLayout.astro)：加载视觉皮肤并更新 `theme-color`。
+
+验证结果：`npm run check`（142 文件，0 errors）、`npm test`（48/48）、`npm run test:e2e`（73/73，最终全量）、axe 45 个页面/主题/视口组合 0 违规。新增/调整的站点 UI 测试验证：
+
+- 首次访问无主题 Cookie 时不写 `data-theme`，按系统偏好渲染。
+- 单按钮依次切换到浅色、深色，再回到跟随系统；Cookie 与刷新持久化正确。
+- 移动菜单仍显示主题按钮；其他既有功能测试全部通过。
+
+视觉证据（本机，不进入 Git）：`reports/redesign/home-light.png`、`reports/redesign/home-dark.png`、`reports/redesign/home-mobile-light.png`、`reports/redesign/about-dark.png`、`reports/redesign/about-mobile-light.png`、`reports/redesign/wiki-dark.png`、`reports/redesign/map-dark.png`、`reports/redesign/account-dark.png`。
+
+边界：占位主视觉不是实际服务器素材；真实服务器图片仍待授权/提供；Gale 仅作为视觉参考，未复用 LeaderOS 的品牌、图片、字体或代码。
+
+## 18. 当前结论
+
+截至 Gale 视觉改版：Vitest 48/48、Playwright 73/73、Astro/客户端 TypeScript check 0 errors、Worker 构建与部署干跑成功。  
 Phase 1–8 本地实现、综合验收与交付文档已完成；真实 Resend 投递、HTTPS/Secure Cookie、边缘压缩、远程生产清理与 Cloudflare 线上站点仍未验证。AUTH-03/09/14、SEC-01、DEPLOY-06/07 保持“待测试”，DEPLOY-05 受阻，OPT-01~05 为额外可选加分且未开始；最终口径见 `IMPLEMENTATION_STATUS.md` 与 `DELIVERY.md`。

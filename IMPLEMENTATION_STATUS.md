@@ -1,7 +1,7 @@
 # MareCraft 重构实现状态
 
 > 更新日期：2027-01-02（Asia/Shanghai）  
-> 代码基准：基于 README 提交 `cd11389fe23b7bcbc833c12994b3a9b97e1fde08`；当前分支 `phase-8-delivery`，已有 Phase 1–2 提交 `b0d0c1f`、Phase 3 提交 `3002704`（D-01 文档补充 `a1685ee`）、Phase 4 提交 `064e457`、Phase 5 提交 `95b2319`、Phase 6 提交 `66a2925`、Phase 7 提交 `84cb21d`；**Phase 8 交付文档在本阶段分支收口**  
+> 代码基准：基于 README 提交 `cd11389fe23b7bcbc833c12994b3a9b97e1fde08`；当前视觉改版分支 `redesign-server-portal`，基于 Phase 8 交付分支 `phase-8-delivery` 提交 `1ec7896`（更早阶段：`b0d0c1f`、`3002704`、`064e457`、`95b2319`、`66a2925`、`84cb21d`）；**本次仅调整视觉与主题按钮，不改变阶段功能范围**  
 > Phase 0 已确认；**Phase 1–8 本地功能、综合验收、构建与交付文档已完成；线上测试站、真实邮件投递、HTTPS 与远程生产环境清理按 D-07 B 后置并如实标注**。
 
 本文逐项跟踪 [`REQUIREMENTS.md`](REQUIREMENTS.md) 中的实现状态。需求或测试未实际完成时，不写成“测试通过”。外部素材/服务依赖见 [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md) 第 5、6 节。
@@ -88,9 +88,9 @@
 
 | ID | 条目 | 阶段 | 状态 | 备注 |
 |---|---|---|---|---|
-| VIS-01 | 视觉方向应达到成熟 Minecraft 游戏服务器门户的整体品质；可参考 LeaderOS 一类站点的游戏门户气质与信息层级，但不得直接复制其页面、品牌、图像或代码。 | Phase 1 | 测试通过 | 原创 CSS/SVG 与设计系统；未复制 LeaderOS 或旧站素材；light/dark/mobile 截图评审 |
-| VIS-02 | 深色优先、兼顾浅色；采用现代化卡片布局、清晰视觉层次、合理留白与排版，桌面端和移动端体验均成立。 | Phase 1 | 测试通过 | 深浅主题、桌面与 390px 布局已截图并经 axe 检查；层级/留白/排版维持一致 |
-| VIS-03 | Minecraft 相关视觉元素适度、原创、克制；避免廉价渐变、过量发光、无意义装饰和影响阅读的背景动效。 | Phase 1 | 测试通过 | Minecraft 元素使用原创 CSS/SVG 与克制网格/等宽标记，无第三方图片或过亮装饰 |
+| VIS-01 | 视觉方向应达到成熟 Minecraft 游戏服务器门户的整体品质；可参考 LeaderOS 一类站点的游戏门户气质与信息层级，但不得直接复制其页面、品牌、图像或代码。 | Phase 1 | 测试通过 | 参考 Gale 做原创深蓝游戏门户皮肤；未复制 LeaderOS/旧站品牌、图片、字体或代码；截图评审通过 |
+| VIS-02 | 深色优先、兼顾浅色；采用现代化卡片布局、清晰视觉层次、合理留白与排版，桌面端和移动端体验均成立。 | Phase 1 | 测试通过 | Gale 风格深浅主题、桌面与 390px 布局已截图并经 axe 检查；层级/留白/排版通过 |
+| VIS-03 | Minecraft 相关视觉元素适度、原创、克制；避免廉价渐变、过量发光、无意义装饰和影响阅读的背景动效。 | Phase 1 | 测试通过 | Minecraft 感来自原创 CSS/SVG 与占位场景图，未使用第三方素材；无过度发光或干扰阅读的背景动效 |
 | VIS-04 | 动效自然、克制，提供减少动态效果支持；动效不得阻塞操作或掩盖加载/错误状态。 | Phase 1 | 测试通过 | `prefers-reduced-motion` 测试确认平滑滚动和过渡/动画时长被压缩；不阻塞状态反馈 |
 | VIS-05 | 建立统一的主题 token、组件规范、排版/间距/圆角/阴影规则和页面模板，形成 `DESIGN_SYSTEM.md`；全站页面遵循同一套系统。 | Phase 1 | 测试通过 | `DESIGN_SYSTEM.md` 含 token、组件、主题、页面模板与 Phase 1–6 检查；最终评审通过 |
 
@@ -360,7 +360,8 @@
 ## 6. 测试证据与文档
 
 - 现有 Phase 0 证据：对当前仓库和旧仓库的检查记录见 `PROJECT_AUDIT.md` 第 2–4 节。
-- Phase 1–8 证据：`TEST_REPORT.md` 已记录 `npm run check`（142 文件，0 errors/warnings/hints）、`npm run build`、Vitest 48/48、Playwright 72/72、`wrangler deploy --dry-run`、45 个 axe 页面/主题/视口组合 0 违规、90 个内部 URL 0 断链、Worker 重启持久化、R2 重试故障注入与触屏仿真；生产严格预检因 D1 占位值按设计失败，线上项未验证。
+- Phase 1–8 证据：`TEST_REPORT.md` 已记录 `npm run check`（142 文件，0 errors/warnings/hints）、`npm run build`、Vitest 48/48、Gale 视觉改版后的 Playwright 73/73、`wrangler deploy --dry-run`、45 个 axe 页面/主题/视口组合 0 违规、90 个内部 URL 0 断链、Worker 重启持久化、R2 重试故障注入与触屏仿真；生产严格预检因 D1 占位值按设计失败，线上项未验证。
+- Gale 视觉改版证据：`public/images/gale-placeholder.svg` 占位主视觉、`src/styles/portal-skin.css` 全站皮肤、单按钮三态主题循环；首页按 Gale 结构重排为全幅 Hero + 左侧内容流 / 右侧信息栏两栏布局（移除旧世界网格面板）；`reports/redesign` 保存 light/dark/390px 截图，未修改 API、D1/R2 或权限。
 - 交付文档：`DELIVERY.md`、`TESTING_GUIDE.md`、`DEPLOYMENT.md`、`UNCONNECTED_ASSETS.md`、`README.md` 交付入口、`IMPLEMENTATION_STATUS.md`、`TEST_REPORT.md`、`DESIGN_SYSTEM.md`、`REQUIREMENTS.md`、`PROJECT_AUDIT.md`。
 
 ## 7. 更新记录
@@ -376,3 +377,4 @@
 | 2027-01-01 | Phase 6 | 完成账户中心、邮箱验证/重发、忘记/重置密码、改用户名/密码、限流与会话撤销；完成用户角色管理与瓦片管理台（严格 PNG/坐标/8MB、本地预览、ETag 并发、覆盖层优先、删除确认）；新增清理与生产预检脚本；新增 11 项单元与 20 项 E2E；Vitest 45/45、Playwright 60/60；测试通过 121 行，AUTH-03/09/14/19、DEPLOY-06、MAP-05 待测试；已本地收口到 `phase-6-accounts-tiles`。 |
 | 2027-01-01 | Phase 7 | 完成 axe 无障碍、键盘/reduced-motion、触屏仿真、缓存/安全头、内部链接爬取、Worker 重启持久化、R2 重试故障注入与 413/415 上传语义；修复对比度/ARIA/可访问名称与登录 redirect 嵌套；升级 Astro 7.5.8 并 override `ws`；新增 3 项单元与 12 项 E2E；Vitest 48/48、Playwright 72/72；测试通过 155 行。 |
 | 2027-01-02 | Phase 8 | 补齐 DELIVERY/TESTING_GUIDE/DEPLOYMENT/UNCONNECTED_ASSETS，README 加入交付入口，状态收口为 161 通过、6 待测试、1 受阻、5 可选未开始；DOC-01~06 与 DEPLOY-04 完成；未新增业务代码或迁移。 |
+| 2027-01-02 | Gale 视觉改版 | 参考 `demo.leaderos.net/games/minecraft` 的 Gale 风格，检查其实时页面 DOM/CSS 后重排首页：全幅 Hero + 左侧内容流 / 右侧信息栏两栏布局，移除旧世界网格面板；重做深色蓝调 Header/卡片/页头横幅/页脚与占位主视觉；主题控件改为单按钮三态循环；未改变业务路由、API、D1/R2 与权限；Playwright 73/73、axe 45 组合 0 违规。 |

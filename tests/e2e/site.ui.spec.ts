@@ -15,18 +15,44 @@ test.describe('Phase 1 shell and account UI', () => {
     await expect(page.locator('.test-banner')).toContainText('TEST MODE');
   });
 
-  test('theme choice persists across a reload and the system escape hatch is present', async ({ page }) => {
+  test('theme button starts with system default and cycles system/light/dark with persistence', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await page.locator('.header-actions .theme-menu summary').click();
-    await page.locator('.header-actions .theme-menu button[value="dark"]').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
+    const button = page.locator('.header-actions .theme-toggle');
+    await expect(button).toContainText('跟随系统');
+    await button.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(button).toContainText('浅色');
+    expect(
+      (await page.context().cookies('http://127.0.0.1:4321')).find((cookie) => cookie.name === 'mc_theme')?.value,
+    ).toBe('light');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await button.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(button).toContainText('深色');
+    expect(
+      (await page.context().cookies('http://127.0.0.1:4321')).find((cookie) => cookie.name === 'mc_theme')?.value,
+    ).toBe('dark');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.locator('.header-actions .theme-menu summary').click();
-    await page.locator('.header-actions .theme-menu button[value="system"]').click();
+    await button.click();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
-    const cookies = await page.context().cookies('http://127.0.0.1:4321');
-    expect(cookies.find((cookie) => cookie.name === 'mc_theme')?.value).toBe('system');
+    await expect(button).toContainText('跟随系统');
+    expect(
+      (await page.context().cookies('http://127.0.0.1:4321')).find((cookie) => cookie.name === 'mc_theme')?.value,
+    ).toBe('system');
+  });
+
+  test('first visit follows the system preference without writing a theme cookie', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
+    await expect(page.locator('.header-actions .theme-toggle')).toContainText('跟随系统');
+    expect(
+      (await page.context().cookies('http://127.0.0.1:4321')).find((cookie) => cookie.name === 'mc_theme'),
+    ).toBeUndefined();
   });
 
   test('login through the native form sets a cookie and survives refresh', async ({ page, context }) => {
