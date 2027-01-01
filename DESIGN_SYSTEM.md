@@ -14,7 +14,7 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 视觉原则：
 
 1. 首先保证信息可读，再用材质、层级和轻微动效制造质感。
-2. 深色是主视觉语言；首次访问默认跟随系统，用户选择浅色、深色或跟随系统后由服务端渲染，避免主题闪烁。
+2. 深色是主视觉语言；首次访问默认浅色，用户选择浅色或深色后由服务端渲染，避免主题闪烁。2027-01-02 用户指定主题按钮只保留浅/深切换，不再提供“跟随系统”。
 3. 所有 Minecraft 关联元素必须原创且克制；不使用官方 Logo、官方截图或未经授权的模板素材冒充服务器内容。
 4. 不使用炫光堆叠、彩虹渐变、无意义的持续动画。移动端不缩小字号来“塞”内容，而是改变布局。
 5. 示例内容用 `DEMO`、测试模式横幅、显式“待补充”等方式说明来源。
@@ -23,10 +23,10 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 
 ### 2.1 主题机制
 
-- 主题取值：`light`、`dark`、`system`。
-- 存储：`mc_theme` Cookie；默认 `system`。
-- 渲染：`BaseLayout` 在 SSR 时给 `<html>` 输出 `data-theme="light|dark"`；`system` 不输出该属性，由 `prefers-color-scheme` 选择深色 token。
-- 切换：`POST /theme` + 303 回跳；设置 `mode` Cookie；不依赖前端 JS。
+- 主题取值：界面只提供 `light`、`dark`；`/theme` 路由仍兼容历史 `system` Cookie，但按钮不再发送该值。
+- 存储：`mc_theme` Cookie；无 Cookie 或历史 `system` 时默认按 `light` 渲染。
+- 渲染：`BaseLayout` 在 SSR 时始终给 `<html>` 输出 `data-theme="light|dark"`，不依赖 `prefers-color-scheme`。
+- 切换：`POST /theme` + 303 回跳；设置 `mode`（light/dark）Cookie；不依赖前端 JS。
 - Cookie：`HttpOnly`、`SameSite=Lax`、`Path=/`、一年有效期；HTTPS 环境带 `Secure`。
 
 ### 2.2 颜色令牌
@@ -160,7 +160,7 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 
 ## 10. Phase 1 实现检查
 
-- [x] 主题三态与跨页 Cookie 持久化（服务端渲染，无闪烁脚本）。
+- [x] 主题浅色/深色切换与跨页 Cookie 持久化（服务端渲染，无闪烁脚本；2027-01-02 起移除“跟随系统”）。
 - [x] 桌面/移动导航、账户入口、移动折叠菜单。
 - [x] 首页骨架、Hero、门户卡片与待补充的服务器信息。
 - [x] 登录/注册/账户 MVP 表单与测试模式提示。
@@ -230,8 +230,10 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 - [x] 参考范围：`demo.leaderos.net/games/minecraft` 的 Gale 主题；只采用“深色蓝调游戏门户 + 全幅主视觉 + 强蓝色 CTA + 深色内容卡/侧栏信息”的视觉语言，不复制 LeaderOS 的图片、品牌、代码或字体素材。
 - [x] 色彩：浅色 `#edf4fa` 底/白卡片/深蓝文字/蓝 `#0d6eb8` 强调；深色 `#060b12` 底/`#0c141f` 卡片/浅色文字/亮蓝 `#58b9ff` 强调。主按钮使用深蓝渐变与白色文字，确保对比度。
 - [x] Header：玻璃质感顶栏、品牌标志、居中导航、圆角活动态；右侧为单按钮主题控件与账户入口。移动端仍使用原生 `details` 菜单与同一主题按钮。
-- [x] 主题控件：一个按钮循环 `跟随系统 → 浅色 → 深色 → 跟随系统`，首次访问无 Cookie 时跟随系统，点击后写 `mc_theme` Cookie；保留 README 的三态能力，不使用下拉菜单和客户端脚本。
-- [x] 首页：全幅 Gale 风格 Hero（原创占位图 `public/images/gale-placeholder.svg`）、DEMO 主视觉标识、半透明服务器状态条；Hero 下方改为 Gale 式两栏门户结构：左侧内容流（玩法特色横向大图卡 + 近期建设日志卡），右侧信息栏（服务器信息卡 + 四个入口卡）。保留全部入口、文案、DEMO 标识与数据来源，移除旧的右侧世界网格面板。
+- [x] 主题控件：一个按钮只在 `浅色 ↔ 深色` 之间切换；无 Cookie 或旧 `system` Cookie 时默认浅色，点击后写 `mc_theme` Cookie；不使用下拉菜单和客户端脚本。
+- [x] 首页：全幅 Gale 风格 Hero（原创占位图 `public/images/gale-placeholder.svg`）、DEMO 主视觉标识、半透明服务器状态条；Hero 主按钮为「加入服务器」，点击跳转到 `/about#join` 的连接信息；Hero 下方改为 Gale 式两栏门户结构：左侧内容流（玩法特色横向大图卡 + 近期建设日志卡），右侧信息栏（服务器信息卡 + 「查看地图」入口 + 四个入口卡）。服务器信息卡展示 5 个地区地址（点击复制，香港 20:00 开放）、版本 `26.2 Fabric` 与 6 个必备 Mod；关于页「加入这个世界」展示相同数据。
 - [x] 其他页面：`page-heading`、社区/地图/交通/Wiki 首页标题区、关于页 Banner 统一使用深蓝占位主视觉横幅；`portal-skin.css` 统一覆盖卡片、按钮、表单、空状态、管理台与深色页脚。
 - [x] 占位图仅为原创抽象方块场景，不是服务器实拍；关于页“非服务实拍”与首页“DEMO · 占位主视觉”继续明示。
-- [x] 验收：`npm run check` 142 文件 0 errors；Vitest 48/48；Playwright 73/73；axe 45 页/主题/视口组合 0 违规；首页/关于/Wiki/账户、light/dark、390px 截图位于 `reports/redesign`。
+- [x] Markdown 编辑：Wiki 新建/编辑页正文上方提供 7 个快捷格式按钮（粗体/斜体/标题/列表/引用/链接/代码），按当前选区插入；由现有 `wiki-editor.ts` 用约 40 行原生 JS 实现，不新增依赖，不改保存/预览接口；样式 `.md-toolbar` / `.md-tool` 跟随主题 token。
+- [x] 复制地址：`src/scripts/copy-address.ts` 使用 Clipboard API，失败时回退 `execCommand('copy')`；复制成功/失败有按钮文字与 `role=status` 提示；首页/关于页加载同源本地小脚本，/thanks 保持 0 JS。
+- [x] 验收：`npm run check` 144 文件 0 errors；Vitest 48/48；Playwright 73/73；axe 45 页/主题/视口组合 0 违规；首页/关于/Wiki/账户、light/dark、390px 截图位于 `reports/redesign`。

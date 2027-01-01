@@ -122,6 +122,18 @@ test.describe('Phase 5 Wiki reader and CMS pages', () => {
       await page.locator('#wiki-title').fill(title);
       await page.locator('#wiki-nav-label').fill('UI Wiki 页面');
       await page.locator('#wiki-nav-short').fill('UI');
+      const bodyInput = page.locator('#wiki-body');
+      await bodyInput.fill('粗体');
+      await bodyInput.selectText();
+      await page.locator('[data-md-action="bold"]').click();
+      await expect(bodyInput).toHaveValue('**粗体**');
+      await bodyInput.fill('文档');
+      await bodyInput.selectText();
+      await page.locator('[data-md-action="link"]').click();
+      await expect(bodyInput).toHaveValue('[文档](https://)');
+      await bodyInput.fill('标题');
+      await page.locator('[data-md-action="heading"]').click();
+      await expect(bodyInput).toHaveValue('## 标题');
       await page.locator('#wiki-body').fill(body);
 
       await page.locator('[data-wiki-preview-button]').click();

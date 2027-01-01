@@ -14,13 +14,14 @@ interface Props {
 }
 
 const { title = '首页', description = site.description, noindex = false } = Astro.props;
-const theme = normalizeTheme(Astro.cookies.get(THEME_COOKIE)?.value);
+const storedTheme = normalizeTheme(Astro.cookies.get(THEME_COOKIE)?.value);
+const theme = storedTheme === 'system' ? 'light' : storedTheme;
 const testMode = isTestMode();
 const pageTitle = title === '首页' ? `${site.name} · ${site.tagline}` : `${title} · ${site.name}`;
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme={theme === 'system' ? undefined : theme}>
+<html lang="zh-CN" data-theme={theme}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -4,11 +4,26 @@ export const site = {
   tagline: '把世界，建成故事。',
   description:
     'MareCraft 的世界门户：地图、Wiki、地狱交通、建设记录与社区，在这里汇成同一张世界地图。',
-  // 真实资料尚未提供。空字符串会在页面中显示为“待补充”，不要用示例文字冒充。
+  // 管理员补充的服务器资料；空字段仍在页面中回退为“待补充”。
   server: {
-    address: '',
-    version: '',
+    address: 'zj.worldeternal.xyz',
+    version: '26.2 Fabric',
     joinUrl: '',
+    addresses: [
+      { region: '浙江', host: 'zj.worldeternal.xyz' },
+      { region: '江苏', host: 'js.worldeternal.xyz' },
+      { region: '山东', host: 'sd.worldeternal.xyz' },
+      { region: '湖北', host: 'hb.worldeternal.xyz' },
+      { region: '香港', host: 'hk.worldeternal.xyz', note: '20:00 开放' },
+    ],
+    mods: [
+      'bookshelf',
+      'chat heads',
+      'architectury',
+      'kaleidoscope_cook',
+      'kaleidoscope_tavern-1',
+      'ForgeConfigAPIPort',
+    ],
   },
 } as const;
 

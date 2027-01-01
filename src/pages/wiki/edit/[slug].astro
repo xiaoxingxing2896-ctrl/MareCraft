@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MarkdownToolbar from '../../../components/MarkdownToolbar.astro';
 import { hasRole } from '../../../lib/auth/guards';
 import {
   findWikiPage,
@@ -149,6 +150,7 @@ const notice =
                 </div>
                 <div class="field">
                   <label for="wiki-body">Markdown 正文</label>
+                  <MarkdownToolbar />
                   <textarea id="wiki-body" name="body_md" rows="22" maxlength="50000" required>{page.body_md}</textarea>
                 </div>
                 <div class="wiki-editor-actions">

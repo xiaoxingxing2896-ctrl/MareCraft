@@ -1,0 +1,27 @@
+---
+import { site } from '../data/site';
+---
+
+<ul class="server-address-list">
+  {
+    site.server.addresses.map((node) => (
+      <li>
+        <button
+          type="button"
+          class="server-address"
+          data-copy-address={node.host}
+          title={`复制 ${node.host}`}
+        >
+          <span class="server-address-main">
+            <span class="server-address-region">{node.region}</span>
+            <span class="server-address-host">{node.host}</span>
+            {'note' in node && <span class="server-address-note">{node.note}</span>}
+          </span>
+          <span class="server-address-action" data-copy-label>
+            复制
+          </span>
+        </button>
+      </li>
+    ))
+  }
+</ul>

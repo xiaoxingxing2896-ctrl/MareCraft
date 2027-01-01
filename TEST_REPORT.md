@@ -433,17 +433,25 @@ Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交�
 
 - [src/styles/portal-skin.css](src/styles/portal-skin.css)：Gale 风格深色蓝调、Header/Hero/卡片/按钮/管理页横幅/页脚覆盖样式。
 - [public/images/gale-placeholder.svg](public/images/gale-placeholder.svg)：原创抽象方块场景占位图，不是服务器实拍。
-- [src/components/ThemeSwitcher.astro](src/components/ThemeSwitcher.astro)：主题下拉菜单改为单按钮循环 `跟随系统 → 浅色 → 深色 → 跟随系统`；首次访问不写 `mc_theme` Cookie 时跟随系统。
+- [src/components/ThemeSwitcher.astro](src/components/ThemeSwitcher.astro)：主题改为单按钮浅/深切换；无 `mc_theme` Cookie 或旧 `system` Cookie 时默认浅色，点击写 `mc_theme`；2027-01-02 按用户要求移除「跟随系统」。
 - [src/pages/index.astro](src/pages/index.astro)：按 Gale 结构重排首页——全幅 Hero（增加“DEMO · 占位主视觉”标识和占位图说明）下方改为两栏：左侧内容流（带图玩法卡 + 近期建设），右侧信息栏（服务器信息 + 四个入口卡）；移除旧右侧世界网格面板，四个门户、玩法卡、近期建设、服务器信息全部保留。
 - [src/layouts/BaseLayout.astro](src/layouts/BaseLayout.astro)：加载视觉皮肤并更新 `theme-color`。
 
-验证结果：`npm run check`（142 文件，0 errors）、`npm test`（48/48）、`npm run test:e2e`（73/73，最终全量）、axe 45 个页面/主题/视口组合 0 违规。新增/调整的站点 UI 测试验证：
+2027-01-02 增量调整（入口与编辑器）：Hero 主按钮改为「加入服务器」，点击跳转到 `/about#join` 的连接信息页；「查看地图」移至右侧服务器信息卡，「了解服务器」按钮移除；同步更新 `REQUIREMENTS.md` / `IMPLEMENTATION_STATUS.md` 的 HOME-01 口径。Wiki 新建与编辑页的 Markdown 正文上方新增 7 个快捷格式按钮（粗体/斜体/标题/列表/引用/链接/代码），由现有 [src/scripts/wiki-editor.ts](src/scripts/wiki-editor.ts) 增加约 40 行原生 JS 处理选区插入，未新增依赖，未改保存、预览或 API。
 
-- 首次访问无主题 Cookie 时不写 `data-theme`，按系统偏好渲染。
-- 单按钮依次切换到浅色、深色，再回到跟随系统；Cookie 与刷新持久化正确。
+2027-01-02 增量调整（服务器资料、复制与主题）：用户补充 5 个地区节点（浙江 `zj`、江苏 `js`、山东 `sd`、湖北 `hb`、香港 `hk`，域名 `worldeternal.xyz`；香港 20:00 开放）、版本 `26.2 Fabric` 与 6 个必备 Mod。数据写入 [src/data/site.ts](src/data/site.ts)，首页与关于页通过 [src/components/ServerAddressList.astro](src/components/ServerAddressList.astro) 展示可点击复制的地址；[src/scripts/copy-address.ts](src/scripts/copy-address.ts) 使用 Clipboard API 并在失败时回退 `execCommand('copy')`，提供按钮文字与 `role=status` 提示。主题按钮移除「跟随系统」，只切换浅色/深色，默认浅色；未修改保存/预览/业务 API/权限。
+
+验证结果：`npm run check`（144 文件，0 errors）、`npm test`（48/48）、`npm run test:e2e`（73/73，最终全量）、axe 45 个页面/主题/视口组合 0 违规。新增/调整的站点 UI 测试验证：
+
+- 首次访问无主题 Cookie 时默认 `data-theme="light"`（即使系统为深色）且不写 Cookie；旧 `system` Cookie 也回退浅色；按钮不出现「跟随系统」。
+- 单按钮在浅色/深色之间切换；Cookie 与刷新持久化正确。
 - 移动菜单仍显示主题按钮；其他既有功能测试全部通过。
+- 首页 Hero 仅保留「加入服务器」主按钮，侧栏「查看地图」仍指向 `/map`，页面不再有「了解服务器」。
+- 首页/关于页展示 5 个地区地址、`26.2 Fabric`、6 个必备 Mod 与香港 20:00 开放备注；Hero「加入服务器」指向 `/about#join`，任一地址按钮点击后剪贴板写入对应域名，按钮显示「已复制」并出现状态提示。
+- 首页/关于页仅加载同源 `/_astro/` 小脚本，无内联脚本与外部 CDN；`/thanks` 保持 0 JS。
+- Wiki 编辑器工具栏能把选区包成粗体/链接，并在行首插入 Markdown 标题；后续预览、创建、上传/删除配图流程不变。
 
-视觉证据（本机，不进入 Git）：`reports/redesign/home-light.png`、`reports/redesign/home-dark.png`、`reports/redesign/home-mobile-light.png`、`reports/redesign/about-dark.png`、`reports/redesign/about-mobile-light.png`、`reports/redesign/wiki-dark.png`、`reports/redesign/map-dark.png`、`reports/redesign/account-dark.png`。
+视觉证据（本机，不进入 Git）：`reports/redesign/home-light.png`、`reports/redesign/home-dark.png`、`reports/redesign/home-mobile-light.png`、`reports/redesign/about-dark.png`、`reports/redesign/about-mobile-light.png`、`reports/redesign/wiki-dark.png`、`reports/redesign/wiki-editor-light.png`、`reports/redesign/map-dark.png`、`reports/redesign/account-dark.png`。
 
 边界：占位主视觉不是实际服务器素材；真实服务器图片仍待授权/提供；Gale 仅作为视觉参考，未复用 LeaderOS 的品牌、图片、字体或代码。
 

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MarkdownToolbar from '../../../components/MarkdownToolbar.astro';
 import { hasRole } from '../../../lib/auth/guards';
 import { getWikiTree, type WikiTreeSection } from '../../../lib/wiki-store';
 
@@ -93,6 +94,7 @@ const errorMessage =
             </div>
             <div class="field">
               <label for="wiki-body">Markdown 正文</label>
+              <MarkdownToolbar />
               <textarea id="wiki-body" name="body_md" rows="18" maxlength="50000" required placeholder="## 小标题&#10;&#10;正文段落、列表、表格与站内链接。"></textarea>
             </div>
             <div class="wiki-editor-actions">
@@ -115,4 +117,3 @@ const errorMessage =
 <script>
   import '../../../scripts/wiki-editor';
 </script>
-

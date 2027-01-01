@@ -9,6 +9,37 @@ function showError(form: HTMLFormElement, message: string): void {
   error.hidden = message.length === 0;
 }
 
+const markdownFormats: Record<string, [string, string, string]> = {
+  bold: ['**', '**', '粗体文本'],
+  italic: ['*', '*', '斜体文本'],
+  link: ['[', '](https://)', '链接文字'],
+  code: ['`', '`', '代码'],
+};
+
+const markdownPrefixes: Record<string, string> = {
+  heading: '## ',
+  list: '- ',
+  quote: '> ',
+};
+
+function insertMarkdown(input: HTMLTextAreaElement, action: string): void {
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? start;
+  const format = markdownFormats[action];
+  if (format) {
+    const [before, after, placeholder] = format;
+    const text = input.value.slice(start, end) || placeholder;
+    input.setRangeText(before + text + after, start, end, 'end');
+  } else {
+    const prefix = markdownPrefixes[action];
+    if (!prefix) return;
+    const lineStart = input.value.lastIndexOf('\n', start - 1) + 1;
+    input.setRangeText(prefix, lineStart, lineStart, 'end');
+  }
+  input.focus();
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 for (const form of document.querySelectorAll<HTMLFormElement>('form[data-wiki-page-form]')) {
   const mode = form.dataset.mode ?? 'update';
   const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -55,6 +86,13 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-wiki-pa
   });
 
   const previewButton = form.querySelector<HTMLButtonElement>('[data-wiki-preview-button]');
+  form.querySelector<HTMLElement>('[data-md-toolbar]')?.addEventListener('click', (event) => {
+    const button =
+      event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-md-action]') : null;
+    const input = form.querySelector<HTMLTextAreaElement>('textarea[name="body_md"]');
+    if (!button || !input) return;
+    insertMarkdown(input, button.dataset.mdAction ?? '');
+  });
   previewButton?.addEventListener('click', async () => {
     showError(form, '');
     const bodyInput = form.querySelector<HTMLTextAreaElement>('textarea[name="body_md"]');

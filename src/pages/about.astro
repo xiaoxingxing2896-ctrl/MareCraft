@@ -1,12 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ServerAddressList from '../components/ServerAddressList.astro';
 import { gameplayExamples, relatedLinks, site } from '../data/site';
-
-const serverRows = [
-  { label: '服务器地址', value: site.server.address || '待补充' },
-  { label: '游戏版本', value: site.server.version || '待补充' },
-  { label: '加入链接', value: site.server.joinUrl || '待补充' },
-];
 ---
 
 <BaseLayout title="服务器介绍" description="MareCraft 服务器介绍；真实地址、版本与加入方式待管理员补充。">
@@ -17,7 +12,7 @@ const serverRows = [
           <p class="eyebrow">ABOUT MARECRAFT</p>
           <h1>一座由方块<br />写成的世界。</h1>
           <p>
-            MareCraft 的正式介绍、宣传图与加入方式仍在整理中。在真实资料确认之前，这里不会用示例文字冒充服务器信息。
+            MareCraft 的正式介绍、宣传图与规则仍在整理中。其余资料确认之前，这里不会用示例文字冒充服务器信息。
           </p>
           <span class="demo-badge">品牌横幅示例 · 非服务器实拍</span>
         </div>
@@ -86,14 +81,14 @@ const serverRows = [
     </div>
   </section>
 
-  <section class="page-shell about-join-section">
+  <section class="page-shell about-join-section" id="join">
     <div class="container">
       <div class="split-panel about-join-panel">
         <div>
           <p class="eyebrow">JOIN / CONNECTION</p>
           <h2>加入这个世界</h2>
           <p class="section-lead">
-            地址、版本与加入方式以管理员最终发布为准。当前字段为空时，页面会明确显示“待补充”，不会猜测服务器信息。
+            以下连接信息由管理员补充。点击任一地址即可复制，在 Minecraft 中使用该地址加入；香港节点 20:00 开放。请先按版本准备好必备 Mod。
           </p>
           <div class="about-related">
             <p class="menu-title">相关链接</p>
@@ -116,15 +111,29 @@ const serverRows = [
           </div>
         </div>
         <dl class="info-list about-info-list">
-          {serverRows.map((row) => (
-            <div>
-              <dt>{row.label}</dt>
-              <dd>{row.value}</dd>
-            </div>
-          ))}
+          <div class="info-list-stack">
+            <dt>服务器地址</dt>
+            <dd><ServerAddressList /></dd>
+          </div>
+          <div>
+            <dt>游戏版本</dt>
+            <dd>{site.server.version || '待补充'}</dd>
+          </div>
+          <div class="info-list-stack">
+            <dt>必备 Mod</dt>
+            <dd>
+              <span class="mod-list">
+                {site.server.mods.map((mod) => <span class="mod-chip">{mod}</span>)}
+              </span>
+            </dd>
+          </div>
         </dl>
       </div>
     </div>
   </section>
+  <p class="copy-status" role="status" aria-live="polite" data-copy-status hidden></p>
 </BaseLayout>
 
+<script>
+  import '../scripts/copy-address';
+</script>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ServerAddressList from '../components/ServerAddressList.astro';
 import { gameplayExamples, site } from '../data/site';
 import { formatDate } from '../lib/format';
 import { getLatestPosts, type LatestPost } from '../lib/posts';
@@ -48,8 +49,7 @@ const portals = [
         <h1>{site.tagline}</h1>
         <p class="hero-lead">{site.description}</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="/map">查看地图 <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="/about">了解服务器</a>
+          <a class="btn btn-primary" href="/about#join">加入服务器 <span aria-hidden="true">→</span></a>
         </div>
         <dl class="hero-facts">
           <div>
@@ -142,23 +142,28 @@ const portals = [
               <p class="eyebrow">SERVER / CONNECTION</p>
               <h2>服务器信息</h2>
               <p class="section-lead">
-                真实地址、版本和加入方式尚未确认。这里先保留清晰的位置，不用示例文字冒充服务器资料。
+                地址、版本与必备 Mod 由管理员补充。点击任一地址即可复制；香港节点 20:00 开放。
               </p>
             </div>
             <dl class="info-list">
-              <div>
+              <div class="info-list-stack">
                 <dt>服务器地址</dt>
-                <dd>{site.server.address || '待补充'}</dd>
+                <dd><ServerAddressList /></dd>
               </div>
               <div>
                 <dt>游戏版本</dt>
                 <dd>{site.server.version || '待补充'}</dd>
               </div>
-              <div>
-                <dt>加入链接</dt>
-                <dd>{site.server.joinUrl || '待补充'}</dd>
+              <div class="info-list-stack">
+                <dt>必备 Mod</dt>
+                <dd>
+                  <span class="mod-list">
+                    {site.server.mods.map((mod) => <span class="mod-chip">{mod}</span>)}
+                  </span>
+                </dd>
               </div>
             </dl>
+            <a class="btn btn-ghost btn-small home-map-link" href="/map">查看地图 <span aria-hidden="true">→</span></a>
           </div>
         </section>
 
@@ -186,4 +191,9 @@ const portals = [
       </aside>
     </div>
   </div>
+  <p class="copy-status" role="status" aria-live="polite" data-copy-status hidden></p>
 </BaseLayout>
+
+<script>
+  import '../scripts/copy-address';
+</script>
