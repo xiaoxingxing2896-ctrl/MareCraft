@@ -58,7 +58,7 @@ export function renderTransitSvg(document: TransitDocument): string {
         .filter((station): station is TransitStation => Boolean(station))
         .map((station) => `${station.x},${station.y}`)
         .join(' ');
-      return `<g class="transit-route route-${escapeXml(line.kind)}" data-line-id="${escapeXml(line.id)}" aria-label="${escapeXml(line.name)}">
+      return `<g class="transit-route route-${escapeXml(line.kind)}" data-line-id="${escapeXml(line.id)}" role="group" aria-label="${escapeXml(line.name)}">
         <polyline class="route-halo" points="${points}"></polyline>
         <polyline class="route-line" points="${points}" stroke="${escapeXml(line.color)}"></polyline>
       </g>`;

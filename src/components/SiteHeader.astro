@@ -11,12 +11,13 @@ const isActive = (href: string) =>
 
 <header class="site-header">
   <div class="header-inner">
-    <a href="/" class="brand" aria-label="MareCraft 首页">
+    <a href="/" class="brand">
       <BrandMark />
       <span class="brand-copy">
         <span class="brand-name">MareCraft</span>
         <span class="brand-sub">World Portal</span>
       </span>
+      <span class="sr-only">首页</span>
     </a>
 
     <nav class="primary-nav" aria-label="主导航">
@@ -66,4 +67,3 @@ const isActive = (href: string) =>
   </div>
   <div class="header-rule" aria-hidden="true"></div>
 </header>
-

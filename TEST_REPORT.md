@@ -1,13 +1,13 @@
 # MareCraft 测试报告
 
-> 本文件按阶段追加实际测试结果。Phase 1–6 记录见下；Phase 7 完成后继续补充，最终报告在 Phase 8 收口。  
+> 本文件按阶段追加实际测试结果。Phase 1–7 记录见下；Phase 8 将补齐交付索引与最终验收摘要。  
 > 测试日期：2027-01-01（Asia/Shanghai）  
-> 环境：Windows、Node.js v26.14.0、npm 11.21.3、Astro 7.4.4、`@astrojs/cloudflare` 14.4.11、Wrangler 4.177.0、Playwright 1.66.1、Microsoft Edge（`channel: msedge`）  
+> 环境：Windows、Node.js v26.14.0、npm 11.21.3、Astro 7.5.8、`@astrojs/cloudflare` 14.4.11、Wrangler 4.177.0、Playwright 1.66.1、Microsoft Edge（`channel: msedge`）  
 > 应用：本地 Cloudflare Worker 预览（`astro preview`）+ 本地 D1；`TEST_MODE=true`。
 
 ## 1. 测试范围与边界
 
-- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面、Phase 3 地图/标注、Phase 4 社区/图片/交通、Phase 5 Wiki/CMS 与 Phase 6 账户/角色/瓦片管理；真实邮件投递、生产远程预检与 Cloudflare 线上站点仍未验证（D-07 B）。
+- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面、Phase 3 地图/标注、Phase 4 社区/图片/交通、Phase 5 Wiki/CMS、Phase 6 账户/角色/瓦片管理与 Phase 7 综合验收；真实邮件投递、HTTPS/边缘压缩、生产远程预检与 Cloudflare 线上站点仍未验证（D-07 B）。
 - 测试账号：`owner@test.local`（owner）、`admin@test.local`（admin）、`user@test.local`（user）；测试密码由 `TEST_INIT_PASSWORD` 提供，本次采用文档默认值 `McMapTest123`。
 - 测试数据库：`.wrangler/state` 中的本地 D1；通过 `wrangler d1 migrations apply DB --local` 建表，通过种子脚本写入账号。
 - 测试站点只在本地 HTTP 启动，未部署到 Cloudflare；**本报告不包含线上部署、真实邮件或 HTTPS/Secure Cookie 的实际验证**。
@@ -350,7 +350,70 @@ Phase 1 的**基础设施与认证 MVP 已完成本地实际测试**：Vitest 6/
 - `reports/phase-6/admin-users.png`
 - `reports/phase-6/admin-tiles.png`
 
-## 15. 当前结论
+## 15. Phase 7（综合验收）
 
-截至 Phase 6：Vitest 45/45、Playwright 60/60、Astro/客户端 TypeScript check 0 errors、Worker 构建成功。  
-Phase 1–6 本地功能与测试已完成；Phase 7 全量验收、Phase 8 最终文档、触屏设备专项、R2 故障注入、Secure Cookie HTTPS、Cloudflare 线上部署、真实 Resend 投递与游戏服状态仍未完成或未验证。AUTH-03/09/14/19、DEPLOY-06、MAP-05 保持“待测试”，DEPLOY-05 受阻；状态口径见 `IMPLEMENTATION_STATUS.md`。
+测试日期：2027-01-01 至 2027-01-02。新增范围：自动化无障碍、键盘与减少动效、地图/交通触屏仿真、安全头与缓存、内部链接、Worker 重启持久化、R2 失败重试、上传 413/415、依赖审计与生产构建干跑。
+
+### 15.1 执行结果
+
+| 命令/操作 | 结果 |
+|---|---|
+| `npm run check` | 142 个文件，0 errors、0 warnings、0 hints |
+| `npm test` | 11 个测试文件，48/48 通过；Phase 7 新增 R2 重试 3 项 |
+| `npm run build` | 成功（Astro 7.5.8 + Cloudflare adapter） |
+| `npm run test:e2e` | 72/72 通过，8.6m；新增 12 项 Phase 7 E2E |
+| `npm run check:production:local` | 通过；严格预检仍因 D1 占位 id 按设计失败 |
+| `wrangler deploy --dry-run` | 通过；95 个模块，Worker 上传体积 1058.85 KiB / gzip 283.56 KiB |
+| 内部链接爬取 | 90 个唯一 URL，0 个 4xx/5xx；队列自然结束 |
+| 服务重启持久化 | 重启前创建帖子，重启后新进程读取成功，随后 API 删除 200 |
+| `npm audit --omit=dev`（官方 registry） | 修复 `ws` 后仍余 6 项构建工具链公告（4 moderate、2 high）；未执行破坏性降级 |
+
+### 15.2 新增测试与证据
+
+文件：`tests/e2e/accessibility.ui.spec.ts`、`tests/e2e/map-touch.ui.spec.ts`、`tests/e2e/acceptance.api.spec.ts`、`tests/e2e/acceptance.ui.spec.ts`、`tests/unit/r2-retry.test.ts`。
+
+| # | 账号/角色 | 步骤 | 预期 | 实际 | 结论 |
+|---|---|---|---|---|---|
+| U45–U47 | 不涉及账号 | mock R2：帖子/ Wiki /瓦片删除首次失败后重试；永久失败返回 failed/false | 可恢复失败重试成功；永久失败正确报告 | 符合 | 通过 |
+| A11Y-1 | guest | 13 个公开页面 × light/dark 运行 axe WCAG A/AA | 0 违规 | 26 个组合 0 违规 | 通过 |
+| A11Y-2 | owner | 6 个账户/管理页面 × light/dark 运行 axe | 0 违规 | 12 个组合 0 违规 | 通过 |
+| A11Y-3 | owner | 390px 下 7 个关键页面运行 axe | 0 违规 | 7 个组合 0 违规 | 通过 |
+| KEY-1 | guest | Tab 聚焦 skip link、Enter 展开移动菜单；reduced-motion 下检查滚动/过渡 | 跳过链接可见可用、菜单可键盘展开、动效压缩 | 符合 | 通过 |
+| SEC-UI | guest | Wiki 搜索输入 `<script>` 字符串 | 只按文本转义显示，不执行脚本/弹窗 | 无 script 节点、无 dialog | 通过 |
+| HOME-1 | user | 创建真实帖子后访问首页；删除后刷新 | 首页近期建设显示非 DEMO 帖子，删除后恢复空状态 | 符合 | 通过 |
+| REDIR-1 | guest | 登录页导航登录链接带/不带 redirect | 保留目标，不把登录页自身再次嵌套进 redirect | 符合；修复前会递归增长 | 通过 |
+| TOUCH-1 | guest | CDP 触屏单指拖动、双指张开、地图复位；缩放后点击可见标记 | 地图中心/缩放变化，标记仍可点开详情，复位恢复 | 符合 | 通过 |
+| TOUCH-2 | guest | CDP 触屏拖动/双指缩放交通 SVG、复位并点击站点 | pan/zoom 变化，站点详情可打开 | 符合 | 通过 |
+| HEADER-1 | guest | 检查 HTML/API/静态资源响应头 | CSP、nosniff、X-Frame、Referrer、Permissions 完整；HTML no-store；资产 immutable | 符合 | 通过 |
+| PERSIST-1 | user | 创建帖子→停止预览→重新启动→读取→删除 | 重启后帖子仍在且可清理 | 符合 | 通过 |
+| AUTH-ROTATE | user | 同浏览器连续登录两次，旧 Cookie 再请求 /me | 旧会话失效，新会话保留 | 符合 | 通过 |
+
+### 15.3 本轮发现并修复的问题
+
+- **无障碍**：品牌链接 `aria-label` 与可见文字不匹配；浅色主题下测试横幅、DEMO 徽标、Wiki 树标签、管理员徽标等对比度不足；交通 SVG 路线组 `aria-label` 无允许的 ARIA 角色；地图定位按钮名称不匹配。修复后 45 个页面/主题/视口组合 0 违规。
+- **登录 redirect 递归**：登录页的导航登录链接把当前登录 URL 再编码进 `redirect`，会形成无限增长的 URL；已改为保留原目标或回退 `/account`，并加回归测试。
+- **上传状态码**：文件过大与不支持类型由笼统 422 细分为 413/415；业务字段、尺寸、坐标、数量仍为 422。影响帖子、Wiki 配图与瓦片 API，相关断言已更新。
+- **服务启动/构建**：Astro 从 7.4.4 升级到 7.5.8；通过 override 将 `ws` 固定到 8.23.4。`npm audit` 剩余 6 项来自构建链 `svgo/css-select/css-what/domutils`，`--force` 给出的建议是破坏性降级，未执行。
+- **触屏测试**：发现交通 SVG 的触控点若落在站点热区会正确进入站点拖动而不会平移；测试改为选取远离站点热区的空白区域，未修改产品逻辑。实体触屏设备仍未验证。
+
+### 15.4 验收边界
+
+- axe 仅覆盖 WCAG 2 A/AA 标签，未做 AAA、完整屏幕阅读器手工流程或全部移动设备矩阵。
+- 触屏为 Chromium CDP 仿真，非实体触摸屏；交通站点拖拽在真实设备上的手感未验证。
+- 服务重启持久化在本地 D1 上人工验证；R2 重试为 mock 故障注入，未做整站 R2 断网演练。
+- 本地 HTTP 预览不返回 `Content-Encoding`；Cloudflare 边缘压缩与 HTTPS/HSTS/Secure Cookie 需线上验证。
+- 生产严格预检因占位 D1 id 失败；远程测试账号清理、Resend 实际投递未执行（D-07 B）。
+
+### 15.5 视觉证据（本机，不进入 Git）
+
+- `reports/phase-7/home-light.png`
+- `reports/phase-7/home-dark.png`
+- `reports/phase-7/wiki-dark.png`
+- `reports/phase-7/account-dark.png`
+- `reports/phase-7/home-mobile.png`
+- `reports/phase-7/admin-tiles-mobile.png`
+
+## 16. 当前结论
+
+截至 Phase 7：Vitest 48/48、Playwright 72/72、Astro/客户端 TypeScript check 0 errors、Worker 构建与部署干跑成功。  
+Phase 1–7 本地功能与验收已完成；Phase 8 最终交付文档待做，真实 Resend 投递、HTTPS/Secure Cookie、边缘压缩、远程生产清理与 Cloudflare 线上站点仍未验证。AUTH-03/09/14、SEC-01、DEPLOY-06/07 保持“待测试”，DEPLOY-05 受阻；状态口径见 `IMPLEMENTATION_STATUS.md`。

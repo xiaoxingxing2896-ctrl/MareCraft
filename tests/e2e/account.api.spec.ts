@@ -292,4 +292,24 @@ test.describe('Phase 6 account flows', () => {
     expect(resendBody).not.toHaveProperty('testCode');
     await client.dispose();
   });
+
+  test('login rotates an existing session and invalidates the previous cookie', async () => {
+    const client = await newClient('session-rotation');
+    expect((await login(client, 'user@test.local', 'McMapTest123')).status()).toBe(200);
+    const oldState = await client.storageState();
+    expect((await login(client, 'user@test.local', 'McMapTest123')).status()).toBe(200);
+    expect((await client.get('/api/auth/me')).status()).toBe(200);
+
+    const stale = await playwrightRequest.newContext({
+      baseURL,
+      storageState: oldState,
+      extraHTTPHeaders: {
+        accept: 'application/json',
+        'cf-connecting-ip': `stale-session-${Date.now()}-${Math.random()}`,
+      },
+    });
+    expect((await stale.get('/api/auth/me')).status()).toBe(401);
+    await stale.dispose();
+    await client.dispose();
+  });
 });

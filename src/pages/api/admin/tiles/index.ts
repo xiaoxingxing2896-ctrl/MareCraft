@@ -105,13 +105,17 @@ async function uploadTile(context: APIContext): Promise<Response> {
     return html ? back('required') : errorResponse(422, 'invalid_input', '请选择一张 1024×1024 PNG 瓦片。');
   }
   if (value.size > MAX_TILE_BYTES) {
-    return html ? back('size') : errorResponse(422, 'invalid_input', '瓦片文件不能超过 8 MB。');
+    return html
+      ? back('size')
+      : errorResponse(413, 'payload_too_large', '瓦片文件不能超过 8 MB。');
   }
   const bytes = new Uint8Array(await value.arrayBuffer());
   const validation = validateTileUpload(value.name, bytes);
   if (!validation.ok) {
     const code = uploadErrorCode(validation);
-    return html ? back(code) : errorResponse(422, 'invalid_input', validation.message);
+    const status = code === 'size' ? 413 : code === 'type' ? 415 : 422;
+    const errorCode = code === 'size' ? 'payload_too_large' : code === 'type' ? 'unsupported_media_type' : 'invalid_input';
+    return html ? back(code) : errorResponse(status, errorCode, validation.message);
   }
 
   const xValue = form.get('x');

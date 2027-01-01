@@ -45,7 +45,7 @@ export const POST: APIRoute = async (context) => {
     }
     const prepared = await preparePhotos(files, detail.photos.length, postId);
     if (!prepared.photos) {
-      return errorResponse(422, 'invalid_input', '图片不符合要求。', {
+      return errorResponse(prepared.status ?? 422, prepared.code ?? 'invalid_input', '图片不符合要求。', {
         photos: prepared.error ?? '图片校验失败。',
       });
     }

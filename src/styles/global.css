@@ -337,8 +337,8 @@
     justify-content: center;
     gap: 0.65rem;
     padding: 0.55rem 1rem;
-    background: var(--accent);
-    color: #1a1202;
+    background: var(--ink);
+    color: var(--bg);
     font-size: 0.82rem;
     line-height: 1.4;
     text-align: center;
@@ -1211,7 +1211,7 @@
 
   .test-hint-title {
     margin-bottom: 0.4rem;
-    color: var(--accent);
+    color: var(--ink);
     font-family: var(--font-mono);
     font-size: 0.67rem;
     letter-spacing: 0.06em;
@@ -1366,7 +1366,7 @@
     border: 1px solid var(--accent);
     border-radius: 999px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--ink);
     font-family: var(--font-mono);
     font-size: 0.6rem;
     letter-spacing: 0.04em;
@@ -2315,7 +2315,7 @@
 .status-private {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .map-empty {
@@ -3649,7 +3649,7 @@
 .transit-status-closed {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .transit-detail-lines {
@@ -4122,7 +4122,7 @@
 }
 
 .wiki-tree-tag {
-  color: var(--accent);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.54rem;
   letter-spacing: 0.04em;
@@ -4586,7 +4586,7 @@
 .facility-status-wip {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--ink);
 }
 
 .facility-status-todo {
@@ -5294,7 +5294,7 @@
 
 .role-admin {
   background: var(--bg);
-  color: var(--accent);
+  color: var(--ink);
   border: 1px solid var(--line-strong);
 }
 

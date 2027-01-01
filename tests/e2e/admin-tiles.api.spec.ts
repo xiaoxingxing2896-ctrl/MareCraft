@@ -117,13 +117,13 @@ test.describe('Phase 6 tile administration API', () => {
         name: 'x7001_z7002.png',
         buffer: Buffer.from('not really a png'),
       });
-      expect(fake.status()).toBe(422);
+      expect(fake.status()).toBe(415);
 
       const oversized = await uploadTile(owner.context, owner.csrfToken, {
         name: 'x7001_z7002.png',
         buffer: Buffer.alloc(MAX_TILE_BYTES + 1),
       });
-      expect(oversized.status()).toBe(422);
+      expect(oversized.status()).toBe(413);
       expect((await oversized.json()).error.message).toContain('8 MB');
 
       const invalidLayer = await uploadTile(owner.context, owner.csrfToken, {

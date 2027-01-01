@@ -283,19 +283,19 @@ test.describe('Phase 5 Wiki CMS API', () => {
         headers: writeHeaders(admin.csrfToken),
         multipart: { image: { name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not an image') } },
       });
-      expect(fake.status()).toBe(422);
+      expect(fake.status()).toBe(415);
       const svg = await admin.context.post('/api/wiki/images', {
         headers: writeHeaders(admin.csrfToken),
         multipart: { image: { name: 'evil.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg></svg>') } },
       });
-      expect(svg.status()).toBe(422);
+      expect(svg.status()).toBe(415);
       const oversized = await admin.context.post('/api/wiki/images', {
         headers: writeHeaders(admin.csrfToken),
         multipart: {
           image: { name: 'huge.png', mimeType: 'image/png', buffer: Buffer.alloc(MAX_WIKI_IMAGE_BYTES + 1, 1) },
         },
       });
-      expect(oversized.status()).toBe(422);
+      expect(oversized.status()).toBe(413);
       const forbidden = await user.context.post('/api/wiki/images', {
         headers: writeHeaders(user.csrfToken),
         multipart: { image: { name: 'user.png', mimeType: 'image/png', buffer: fixture('sample.png') } },

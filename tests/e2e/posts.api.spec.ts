@@ -61,7 +61,7 @@ test.describe('Phase 4 community API', () => {
         mimeType: 'image/png',
         buffer: Buffer.from('this is not an image'),
       });
-      expect(fake.status()).toBe(422);
+      expect(fake.status()).toBe(415);
       expect((await fake.json()).error.fields.photos).toBeTruthy();
 
       const svg = await createPost(user.context, user.csrfToken, { title: '伪造 SVG', body: '不应入库' }, {
@@ -69,14 +69,14 @@ test.describe('Phase 4 community API', () => {
         mimeType: 'image/png',
         buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
       });
-      expect(svg.status()).toBe(422);
+      expect(svg.status()).toBe(415);
 
       const svgMime = await createPost(user.context, user.csrfToken, { title: 'SVG MIME', body: '不应入库' }, {
         name: 'evil.svg',
         mimeType: 'image/svg+xml',
         buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
       });
-      expect(svgMime.status()).toBe(422);
+      expect(svgMime.status()).toBe(415);
 
       const twoFiles = await user.context.post('/api/posts', {
         headers: writeHeaders(user.csrfToken),
@@ -96,7 +96,7 @@ test.describe('Phase 4 community API', () => {
         mimeType: 'image/png',
         buffer: Buffer.alloc(MAX_PHOTO_BYTES + 1, 1),
       });
-      expect(huge.status()).toBe(422);
+      expect(huge.status()).toBe(413);
       expect((await huge.json()).error.fields.photos).toContain('10 MB');
 
       const xssTitle = 'DEMO 格式与 XSS <script>alert(1)</script>';

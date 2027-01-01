@@ -215,3 +215,12 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 - [x] 瓦片管理使用维度页签、统计卡、上传卡、本地预览与响应式表格；基础/覆盖层用文字徽标，不可删除的基础层显示“先删覆盖层”。
 - [x] 新增样式只扩展 Phase 1–5 令牌（`--brand`、`--line`、`--surface`、`--bg`、`--muted` 等），未引入新字体、图标库、第三方组件或全局前端框架。
 - [x] 机制：`npm run check`（137 文件，0 errors/warnings/hints）；Vitest 45/45；Playwright 60/60（2027-01-01 本地通过）；新增页面已截取 light 模式截图，暗色/移动端全量视觉与无障碍审计留 Phase 7。
+
+## 16. Phase 7 实现检查
+
+- [x] 品牌链接改为自然可访问名称（包含可见 MareCraft / World Portal 与 sr-only 首页）；移除与可见文字不一致的 aria-label。
+- [x] 统一提高浅色主题信息型文字对比度：测试横幅使用 ink/bg 高对比，DEMO 徽标、Wiki 标签、管理员/状态徽标使用 ink 文字。
+- [x] 交通 SVG 路线组补充允许的 `role="group"`；地图标注按钮改用“可见文字 + sr-only 定位前缀”，不再用覆盖可见内容的 aria-label。
+- [x] axe WCAG 2 A/AA：45 个页面/主题/视口组合 0 违规；light/dark/390px 截图与 reduced-motion 键盘检查通过。
+- [x] 移动端瓦片管理表格保留横向滚动容器；局部列在 390px 下可滚动查看，标题、统计、上传卡与操作不会被裁成不可达内容。
+- [x] 机制：`npm run check`（142 文件，0 errors/warnings/hints）；Vitest 48/48；Playwright 72/72（2027-01-02 本地通过）；axe 仅自动化 A/AA，实体触屏与屏幕阅读器人工流程未验证。

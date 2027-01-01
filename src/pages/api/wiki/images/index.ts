@@ -47,7 +47,7 @@ export const POST: APIRoute = async (context) => {
   if (value.size > MAX_WIKI_IMAGE_BYTES) {
     return wantsHtml
       ? errorBack('image-size')
-      : errorResponse(422, 'invalid_input', 'Wiki 配图不能超过 4 MB。');
+      : errorResponse(413, 'payload_too_large', 'Wiki 配图不能超过 4 MB。');
   }
 
   let bytes: Uint8Array;
@@ -60,7 +60,7 @@ export const POST: APIRoute = async (context) => {
   if (!info) {
     return wantsHtml
       ? errorBack('image-type')
-      : errorResponse(422, 'invalid_input', '只接受真实的 PNG、JPEG、WebP 或 GIF 图片。');
+      : errorResponse(415, 'unsupported_media_type', '只接受真实的 PNG、JPEG、WebP 或 GIF 图片。');
   }
 
   const id = crypto.randomUUID();
@@ -125,4 +125,3 @@ export const POST: APIRoute = async (context) => {
     return errorResponse(500, 'server_error', '图片上传失败，请稍后重试。');
   }
 };
-

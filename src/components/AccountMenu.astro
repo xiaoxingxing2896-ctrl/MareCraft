@@ -3,7 +3,15 @@ import { roleLabels } from '../data/site';
 
 const user = Astro.locals.user;
 const session = Astro.locals.session;
-const next = `${Astro.url.pathname}${Astro.url.search}`;
+const currentPath = Astro.url.pathname;
+const next = `${currentPath}${Astro.url.search}`;
+const isLoginPage = currentPath === '/account/login';
+const isRegisterPage = currentPath === '/account/register';
+const loginNext = isLoginPage
+  ? (Astro.url.searchParams.get('redirect') ?? '/account')
+  : isRegisterPage
+    ? '/account'
+    : next;
 ---
 
 {
@@ -26,9 +34,8 @@ const next = `${Astro.url.pathname}${Astro.url.search}`;
     </details>
   ) : (
     <div class="account-links">
-      <a class="text-link" href={`/account/login?redirect=${encodeURIComponent(next)}`}>登录</a>
+      <a class="text-link" href={`/account/login?redirect=${encodeURIComponent(loginNext)}`}>登录</a>
       <a class="btn btn-small btn-ghost" href="/account/register">注册</a>
     </div>
   )
 }
-

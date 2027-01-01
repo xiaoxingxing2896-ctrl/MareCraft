@@ -59,7 +59,12 @@ export async function preparePhotos(
   files: File[],
   existingCount: number,
   postId: string,
-): Promise<{ photos?: PreparedPhoto[]; error?: string }> {
+): Promise<{
+  photos?: PreparedPhoto[];
+  error?: string;
+  status?: 413 | 415 | 422;
+  code?: 'payload_too_large' | 'unsupported_media_type' | 'invalid_input';
+}> {
   if (existingCount + files.length > MAX_PHOTOS_PER_POST) {
     return { error: `每篇帖子最多 ${MAX_PHOTOS_PER_POST} 张图片。` };
   }
@@ -67,7 +72,11 @@ export async function preparePhotos(
   for (const file of files) {
     if (file.size === 0) return { error: '图片不能是空文件。' };
     if (file.size > MAX_PHOTO_BYTES) {
-      return { error: `每张图片不能超过 ${MAX_PHOTO_BYTES / 1024 / 1024} MB。` };
+      return {
+        error: `每张图片不能超过 ${MAX_PHOTO_BYTES / 1024 / 1024} MB。`,
+        status: 413,
+        code: 'payload_too_large',
+      };
     }
     let bytes: Uint8Array;
     try {
@@ -77,7 +86,11 @@ export async function preparePhotos(
     }
     const info = inspectImage(bytes);
     if (!info || info.contentType === 'image/gif') {
-      return { error: '只接受真实的 PNG、JPEG 或 WebP 图片，扩展名或 MIME 不能替代内容校验。' };
+      return {
+        error: '只接受真实的 PNG、JPEG 或 WebP 图片，扩展名或 MIME 不能替代内容校验。',
+        status: 415,
+        code: 'unsupported_media_type',
+      };
     }
     const id = crypto.randomUUID();
     photos.push({

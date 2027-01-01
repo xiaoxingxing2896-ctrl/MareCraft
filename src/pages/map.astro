@@ -177,8 +177,8 @@ const loginHref = `/account/login?redirect=${encodeURIComponent(`/map?world=${wo
                       type="button"
                       class="marker-focus"
                       data-action="focus"
-                      aria-label={`在地图上定位 ${item.title}`}
                     >
+                      <span class="sr-only">在地图上定位</span>
                       <span class:list={['marker-symbol', `category-${item.category}`]} aria-hidden="true">
                         {item.icon || item.meta.symbol}
                       </span>

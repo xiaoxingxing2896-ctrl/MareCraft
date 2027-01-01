@@ -8,6 +8,8 @@ export type ErrorCode =
   | 'forbidden'
   | 'conflict'
   | 'rate_limited'
+  | 'payload_too_large'
+  | 'unsupported_media_type'
   | 'csrf'
   | 'not_found'
   | 'method_not_allowed'
@@ -108,6 +110,10 @@ export function errorMessage(code: string | null): string {
       return '操作已过期，请刷新页面后再试。';
     case 'rate_limited':
       return '操作过于频繁，请稍后再试。';
+    case 'payload_too_large':
+      return '文件超过大小限制。';
+    case 'unsupported_media_type':
+      return '不支持这种文件类型。';
     default:
       return '操作没有成功，请稍后重试。';
   }
