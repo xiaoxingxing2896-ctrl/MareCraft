@@ -1,9 +1,9 @@
 :root {
   color-scheme: light;
   --ink: var(--td-text-color-primary);
-  --paper: var(--td-bg-color-page);
-  --hero-surface: #123c52;
-  --hero-ink: #f4f8fb;
+  --paper: #fff;
+  --hero-surface: #fffefa;
+  --hero-ink: #2c3135;
   --page-content-width: 1280px;
   --page-gutter: clamp(16px, 3vw, 40px);
   --page-section-gap: 24px;
@@ -17,6 +17,7 @@
 
 :root[theme-mode='dark'] {
   color-scheme: dark;
+  --paper: var(--td-bg-color-page);
 }
 
 * {
