@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderPage from '../components/PlaceholderPage.astro';
+---
+
+<BaseLayout title="地狱交通">
+  <PlaceholderPage
+    eyebrow="NETHER TRANSIT"
+    title="地狱交通"
+    lead="9 条线路与站点数据的 SVG 阅读、缩放平移、站点详情和维护模式会在 Phase 4 接入。"
+    phase="Phase 4"
+    items={[
+      '线路、换乘站、岔路与暂未运营状态',
+      '站点详情、线路高亮、键盘操作',
+      'admin/owner 维护模式、拖点/增删节点与 JSON/SVG/PNG 导出',
+    ]}
+  />
+</BaseLayout>
+

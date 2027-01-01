@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { errorMessage } from '../../lib/http';
+import { isTestMode } from '../../lib/env';
+
+if (Astro.locals.user) return Astro.redirect('/account');
+const hasError = Boolean(Astro.url.searchParams.get('error'));
+const error = errorMessage(Astro.url.searchParams.get('error'));
+const testMode = isTestMode();
+---
+
+<BaseLayout title="注册">
+  <section class="auth-shell">
+    <div class="auth-intro">
+      <p class="eyebrow">A NEW NAME</p>
+      <h1>加入这片世界。</h1>
+      <p class="page-lead">创建账号后，你的标注、帖子和之后的权限都会绑定到这个身份。</p>
+      <div class="auth-rule" aria-hidden="true"></div>
+      <p class="auth-aside">已经有账号？<a class="text-link" href="/account/login">直接登录</a></p>
+    </div>
+
+    <div class="auth-card">
+      {hasError && <p class="form-error" role="alert">{error}</p>}
+      <form method="post" action="/api/auth/register" class="auth-form">
+        <div class="field">
+          <label for="register-username">用户名</label>
+          <input id="register-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" placeholder="3–24 位，可含中文" />
+        </div>
+        <div class="field">
+          <label for="register-email">邮箱</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="register-password">密码</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="至少 8 位，含大小写字母和数字" />
+          <p class="field-help">至少 8 位，并同时包含大写字母、小写字母和数字。</p>
+        </div>
+        <button class="btn btn-primary btn-wide" type="submit">创建账号</button>
+      </form>
+      {testMode && <p class="form-notice form-notice-quiet">测试模式下新账号会自动跳过真实邮箱验证，方便本地验收。</p>}
+    </div>
+  </section>
+</BaseLayout>
+

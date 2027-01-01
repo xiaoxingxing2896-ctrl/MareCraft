@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderPage from '../components/PlaceholderPage.astro';
+---
+
+<BaseLayout title="社区与建设记录">
+  <PlaceholderPage
+    eyebrow="BUILD LOG / COMMUNITY"
+    title="社区与建设记录"
+    lead="公开图文流、登录发帖、图片上限与灯箱会在 Phase 4 接入。"
+    phase="Phase 4"
+    items={[
+      '最新在前的图文流与分页',
+      '标题 ≤80 字、正文 ≤5000 字、每帖最多 12 张图、单张 ≤10 MB',
+      '作者与管理员编辑、删图、删帖及 R2 图片清理',
+    ]}
+  />
+</BaseLayout>
+

@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { demoThanksMembers, openSourceCredits } from '../data/thanks';
+import { groupThanksMembers } from '../lib/thanks';
+
+const groups = groupThanksMembers(demoThanksMembers);
+---
+
+<BaseLayout title="特别鸣谢">
+  <section class="page-shell thanks-shell">
+    <div class="container">
+      <div class="page-heading">
+        <p class="eyebrow">THANKS / A–Z</p>
+        <h1>特别鸣谢</h1>
+        <p class="page-lead">
+          谢谢每一个把时间与心意留在这里的人。成员按姓名首字母 A–Z 分组，不按贡献大小排序。
+        </p>
+      </div>
+
+      <div class="demo-notice" role="note">
+        <span class="demo-badge">DEMO</span>
+        <p>当前成员名单是用于验证 A–Z 排序和分组版式的示例数据，不是 MareCraft 的真实成员名单。</p>
+      </div>
+
+      <div class="thanks-groups">
+        {
+          groups.map((group) => (
+            <section class="thanks-group" aria-labelledby={`thanks-${group.initial}`}>
+              <h2 id={`thanks-${group.initial}`} class="thanks-initial">{group.initial}</h2>
+              <ul class="member-list">
+                {group.members.map((member) => (
+                  <li class="member-chip">
+                    {member.name}
+                    <span class="sr-only">（示例成员）</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="thanks-credits-section">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OPEN SOURCE / REFERENCES</p>
+          <h2>开源项目与参考</h2>
+        </div>
+        <p class="section-note">这些项目为旧站的功能理解、组织方式与视觉方向提供了参考。</p>
+      </div>
+      <div class="credit-grid">
+        {
+          openSourceCredits.map((credit) => (
+            <a class="credit-card" href={credit.href} target="_blank" rel="noreferrer">
+              <span class="portal-index">SOURCE</span>
+              <h3>{credit.name}</h3>
+              <p>{credit.role}</p>
+              <span class="portal-arrow" aria-hidden="true">↗</span>
+            </a>
+          ))
+        }
+      </div>
+      <p class="thanks-footnote">
+        以上链接指向项目公开仓库；具体代码与素材的许可范围以各项目仓库说明为准。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

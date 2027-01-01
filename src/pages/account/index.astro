@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { roleLabels } from '../../data/site';
+
+const user = Astro.locals.user;
+const session = Astro.locals.session;
+if (!user || !session) return Astro.redirect('/account/login?redirect=/account');
+---
+
+<BaseLayout title="账户中心">
+  <section class="page-shell account-shell">
+    <div class="container">
+      <div class="page-heading">
+        <p class="eyebrow">ACCOUNT / IDENTITY</p>
+        <h1>账户中心</h1>
+        <p class="page-lead">当前登录身份与权限。完整的资料修改、邮箱验证和密码流程将在 Phase 6 补齐。</p>
+      </div>
+
+      <div class="account-grid">
+        <div class="card account-card">
+          <p class="card-kicker">SIGNED IN AS</p>
+          <h2>{user.username}</h2>
+          <p class="account-email">{user.email}</p>
+          <dl class="account-facts">
+            <div><dt>角色</dt><dd>{roleLabels[user.role]}</dd></div>
+            <div><dt>邮箱状态</dt><dd>{user.emailVerified ? '已验证' : '未验证'}</dd></div>
+            <div><dt>用户 ID</dt><dd class="mono">{user.id}</dd></div>
+          </dl>
+        </div>
+        <div class="card account-card account-side">
+          <p class="card-kicker">PHASE 1</p>
+          <h2>认证基础已就位</h2>
+          <ul class="check-list">
+            <li>D1 用户与会话</li>
+            <li>PBKDF2-SHA-512 密码哈希</li>
+            <li>HttpOnly 会话 Cookie</li>
+            <li>服务端实时角色读取</li>
+          </ul>
+          <form method="post" action="/api/auth/logout">
+            <input type="hidden" name="csrfToken" value={session.csrfToken} />
+            <button class="btn btn-ghost btn-wide" type="submit">退出登录</button>
+          </form>
+        </div>
+      </div>
+
+      <p class="account-note">
+        下一步：Phase 2 首页与服务器介绍；认证完整流程、用户管理台与瓦片管理台在 Phase 6 收口。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

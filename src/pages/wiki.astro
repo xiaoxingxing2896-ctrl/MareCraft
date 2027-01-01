@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderPage from '../components/PlaceholderPage.astro';
+---
+
+<BaseLayout title="Wiki">
+  <PlaceholderPage
+    eyebrow="SERVER WIKI"
+    title="服务器 Wiki"
+    lead="六个栏目、三十篇页面的目录树、搜索、设施筛选与分布示意图会在 Phase 5 接入。"
+    phase="Phase 5"
+    items={[
+      '新手线、设施手册、地图、参考、服务器指令、地狱交通',
+      '安全 Markdown 渲染与可点击设施分布图',
+      'admin/owner Wiki 编辑、并发冲突与独立图片存储',
+    ]}
+  />
+</BaseLayout>
+

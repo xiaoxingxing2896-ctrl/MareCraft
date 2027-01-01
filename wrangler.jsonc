@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "marecraft",
+  "compatibility_date": "2026-12-31",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // Binding names are referenced by src/lib/env.ts and the Astro Cloudflare adapter.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marecraft-db",
+      // Local placeholder. Replace with the real D1 database_id before remote deploy.
+      "database_id": "7c9a1d2e-4f60-4b8a-9c31-2f5e6d7a8b9c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "marecraft-media"
+    }
+  ],
+  "assets": {
+    "binding": "ASSETS"
+  }
+}

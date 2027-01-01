@@ -1,0 +1,42 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  phase: string;
+  items?: string[];
+}
+
+const { eyebrow, title, lead, phase, items = [] } = Astro.props;
+---
+
+<section class="page-shell placeholder-shell">
+  <div class="container">
+    <div class="page-heading">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{title}</h1>
+      <p class="page-lead">{lead}</p>
+    </div>
+    <div class="placeholder-panel">
+      <div class="placeholder-status">
+        <span class="status-pill">建设中</span>
+        <span class="placeholder-phase">{phase}</span>
+      </div>
+      <p class="placeholder-copy">
+        这个页面属于后续阶段，当前只保留导航和版式基线。不会用静态假功能代替真实前后端实现。
+      </p>
+      {
+        items.length > 0 && (
+          <ul class="placeholder-list">
+            {items.map((item) => <li>{item}</li>)}
+          </ul>
+        )
+      }
+      <div class="placeholder-actions">
+        <a class="btn btn-primary" href="/">返回首页</a>
+        <a class="btn btn-ghost" href="/map">先看看地图页</a>
+      </div>
+    </div>
+  </div>
+</section>
+

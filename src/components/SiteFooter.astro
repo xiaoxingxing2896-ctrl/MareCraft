@@ -1,0 +1,22 @@
+---
+import { navItems, site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <p class="footer-kicker">{site.name} / World Portal</p>
+      <p class="footer-copy">地图、Wiki、交通与建设记录，汇成同一张世界地图。</p>
+      <p class="footer-note">重构期间，示例内容会明确标注 DEMO；真实服务器资料以管理员补充为准。</p>
+    </div>
+    <nav class="footer-nav" aria-label="页脚导航">
+      {navItems.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href="/account">账户</a>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <span>© {year} MareCraft</span>
+    <span>Built for a world we share.</span>
+  </div>
+</footer>

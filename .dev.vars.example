@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+TEST_MODE=true
+TEST_INIT_PASSWORD=McMapTest123
+

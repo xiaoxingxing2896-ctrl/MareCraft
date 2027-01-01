@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { errorMessage, safeNextPath } from '../../lib/http';
+import { isTestMode, testInitPassword } from '../../lib/env';
+
+if (Astro.locals.user) return Astro.redirect('/account');
+const error = errorMessage(Astro.url.searchParams.get('error'));
+const hasError = Boolean(Astro.url.searchParams.get('error'));
+const registered = Astro.url.searchParams.get('registered') === '1';
+const redirect = safeNextPath(Astro.url.searchParams.get('redirect') ?? '', '/account');
+const testMode = isTestMode();
+const testPassword = testInitPassword();
+---
+
+<BaseLayout title="登录">
+  <section class="auth-shell">
+    <div class="auth-intro">
+      <p class="eyebrow">ENTER THE WORLD</p>
+      <h1>欢迎回来。</h1>
+      <p class="page-lead">登录后可以写标注、发建设记录，并在管理入口与账户中心之间切换。</p>
+      <div class="auth-rule" aria-hidden="true"></div>
+      <p class="auth-aside">还没有账号？<a class="text-link" href="/account/register">创建一个</a></p>
+    </div>
+
+    <div class="auth-card">
+      {registered && <p class="form-notice" role="status">账号已创建，请使用新账号登录。</p>}
+      {hasError && <p class="form-error" role="alert">{error}</p>}
+      <form method="post" action="/api/auth/login" class="auth-form">
+        <input type="hidden" name="redirect" value={redirect} />
+        <div class="field">
+          <label for="login-email">邮箱</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="login-password">密码</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="输入密码" />
+        </div>
+        <button class="btn btn-primary btn-wide" type="submit">登录</button>
+      </form>
+
+      {
+        testMode && (
+          <aside class="test-hint" aria-label="测试账号">
+            <p class="test-hint-title">测试模式 · 快速体验</p>
+            <p>三个账号均已验证邮箱，统一初始密码：<code>{testPassword}</code></p>
+            <dl class="test-account-list">
+              <div><dt>所有者</dt><dd>owner@test.local</dd></div>
+              <div><dt>管理员</dt><dd>admin@test.local</dd></div>
+              <div><dt>玩家</dt><dd>user@test.local</dd></div>
+            </dl>
+            <p class="test-hint-note">仅用于本地/测试站点；正式环境必须关闭 TEST_MODE 并移除测试账号。</p>
+          </aside>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+

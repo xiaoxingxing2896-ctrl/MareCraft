@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderPage from '../components/PlaceholderPage.astro';
+---
+
+<BaseLayout title="地图">
+  <PlaceholderPage
+    eyebrow="WORLD MAP"
+    title="Minecraft 地图"
+    lead="主世界、下界、末地三维度地图将在 Phase 3 接入。现在先把导航与布局位置留好。"
+    phase="Phase 3"
+    items={[
+      '1024×1024 原生瓦片按需加载与覆盖层优先',
+      'Minecraft 北向上 X/Z 坐标、缩放、平移与坐标跳转',
+      '七类标注的 CRUD、公开/私有权限、搜索筛选与地图双向高亮',
+    ]}
+  />
+</BaseLayout>
+

@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { gameplayExamples, relatedLinks, site } from '../data/site';
+
+const serverRows = [
+  { label: '服务器地址', value: site.server.address || '待补充' },
+  { label: '游戏版本', value: site.server.version || '待补充' },
+  { label: '加入链接', value: site.server.joinUrl || '待补充' },
+];
+---
+
+<BaseLayout title="服务器介绍" description="MareCraft 服务器介绍；真实地址、版本与加入方式待管理员补充。">
+  <section class="about-hero">
+    <div class="container">
+      <div class="about-banner">
+        <div class="about-banner-copy">
+          <p class="eyebrow">ABOUT MARECRAFT</p>
+          <h1>一座由方块<br />写成的世界。</h1>
+          <p>
+            MareCraft 的正式介绍、宣传图与加入方式仍在整理中。在真实资料确认之前，这里不会用示例文字冒充服务器信息。
+          </p>
+          <span class="demo-badge">品牌横幅示例 · 非服务器实拍</span>
+        </div>
+        <div class="about-banner-art" aria-hidden="true">
+          <svg class="iso-world" viewBox="0 0 420 360">
+            <circle cx="268" cy="178" r="138" class="iso-orbit" />
+            <path d="M268 28v48M268 280v48M118 178h48M370 178h48" class="iso-tick" />
+            <polygon points="210,112 286,76 362,112 286,148" class="iso-face iso-top" />
+            <polygon points="210,112 286,148 286,238 210,202" class="iso-face iso-left" />
+            <polygon points="286,148 362,112 362,202 286,238" class="iso-face iso-right" />
+            <polygon points="146,250 222,214 298,250 222,286" class="iso-face iso-top iso-small" />
+            <polygon points="146,250 222,286 222,334 146,298" class="iso-face iso-left iso-small" />
+            <polygon points="222,286 298,250 298,298 222,334" class="iso-face iso-right iso-small" />
+            <path d="M238 56h96" class="iso-line" />
+            <path d="M238 56v22" class="iso-line" />
+            <rect x="228" y="80" width="12" height="12" class="iso-marker" />
+            <text x="44" y="72" class="iso-text">NORTH ↑</text>
+            <text x="44" y="318" class="iso-text">X / Z</text>
+          </svg>
+          <span class="about-art-caption">A shared world / a shared map</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-shell about-intro-section">
+    <div class="container about-intro-grid">
+      <div>
+        <p class="eyebrow">THE WORLD</p>
+        <h2>服务器介绍</h2>
+      </div>
+      <div class="about-prose">
+        <p>
+          MareCraft 是一个 Minecraft 世界，也是一张由玩家一起补充的地图：出生点、农场、地标、交通和建设记录，最终会在这里找到自己的位置。
+        </p>
+        <p>
+          服务器的正式简介、宣传图和规则尚未由管理员补充。当前页面明确保留“待补充”的位置，不把示例内容写成真实服务器资料。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gameplay-section">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PLAY / DEMO CARDS</p>
+          <h2>玩法卡片</h2>
+        </div>
+        <p class="section-note">这些是用于布局与体验的示例玩法，真实玩法信息待管理员确认。</p>
+      </div>
+      <div class="gameplay-grid">
+        {
+          gameplayExamples.map((play, index) => (
+            <article class="gameplay-card">
+              <div class="gameplay-card-top">
+                <span class="portal-index">0{index + 1}</span>
+                <span class="demo-badge">DEMO · 示例</span>
+              </div>
+              <h3>{play.title}</h3>
+              <p>{play.copy}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="page-shell about-join-section">
+    <div class="container">
+      <div class="split-panel about-join-panel">
+        <div>
+          <p class="eyebrow">JOIN / CONNECTION</p>
+          <h2>加入这个世界</h2>
+          <p class="section-lead">
+            地址、版本与加入方式以管理员最终发布为准。当前字段为空时，页面会明确显示“待补充”，不会猜测服务器信息。
+          </p>
+          <div class="about-related">
+            <p class="menu-title">相关链接</p>
+            {
+              relatedLinks.length > 0 ? (
+                <ul class="related-list">
+                  {relatedLinks.map((link) => (
+                    <li>
+                      <a href={link.href} target="_blank" rel="noreferrer">
+                        <span>{link.label}</span>
+                        <small>{link.note}</small>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="section-note">相关链接待补充。</p>
+              )
+            }
+          </div>
+        </div>
+        <dl class="info-list about-info-list">
+          {serverRows.map((row) => (
+            <div>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+

@@ -1,0 +1,29 @@
+---
+interface Props {
+  size?: number;
+}
+
+const { size = 34 } = Astro.props;
+---
+
+<svg
+  class="brand-mark"
+  width={size}
+  height={size}
+  viewBox="0 0 40 40"
+  role="img"
+  aria-label="MareCraft 标志"
+>
+  <rect x="2" y="2" width="36" height="36" rx="9" fill="currentColor" />
+  <path d="M10 22.5 15.5 12l4.5 7 4.5-7L30 22.5" fill="none" stroke="var(--brand-on)" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" />
+  <path d="M8.5 28.5c3.8-2.7 7.4-2.7 11.2 0 3.9 2.8 7.5 2.8 11.8 0" fill="none" stroke="var(--brand-on)" stroke-width="2.1" stroke-linecap="round" opacity=".82" />
+  <circle cx="31" cy="10" r="1.8" fill="var(--brand-on)" />
+</svg>
+
+<style>
+  .brand-mark {
+    color: var(--brand);
+    flex: none;
+  }
+</style>
+
