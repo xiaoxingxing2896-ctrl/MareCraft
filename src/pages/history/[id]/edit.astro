@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { formatDate } from '../../../lib/format';
+import { MAX_PHOTOS_PER_POST } from '../../../lib/post-validation';
+import { canManagePost, getPostDetail, serializePhoto } from '../../../lib/posts';
+
+const id = Astro.params.id;
+const user = Astro.locals.user;
+const session = Astro.locals.session;
+if (!user || !session) {
+  return Astro.redirect(`/account/login?redirect=${encodeURIComponent(`/history/${id}/edit`)}`);
+}
+
+let detail: Awaited<ReturnType<typeof getPostDetail>> | null = null;
+let loadError = false;
+if (id) {
+  try {
+    detail = await getPostDetail(id);
+  } catch (error) {
+    console.error('Post edit page load failed', error);
+    loadError = true;
+  }
+}
+if (!detail && !loadError) Astro.response.status = 404;
+if (loadError) Astro.response.status = 500;
+if (detail && !canManagePost(detail.post, user)) Astro.response.status = 403;
+
+const post = detail?.post ?? null;
+const photos = (detail?.photos ?? []).map(serializePhoto);
+const forbidden = Boolean(post && !canManagePost(post, user));
+const photosAdded = Astro.url.searchParams.get('photos') === 'added';
+const photoDeleted = Astro.url.searchParams.get('photo') === 'deleted';
+const atPhotoLimit = photos.length >= MAX_PHOTOS_PER_POST;
+---
+
+<BaseLayout title={post ? `编辑：${post.title}` : '编辑建设记录'} description="编辑 MareCraft 社区建设记录与图片。">
+  <section class="page-shell post-editor-shell">
+    <div class="container post-editor-container">
+      {
+        post && !forbidden ? (
+          <>
+            <header class="post-edit-header">
+              <p class="eyebrow">EDIT BUILD LOG</p>
+              <h1>编辑建设记录</h1>
+              <p class="page-lead">
+                {post.title} · {formatDate(post.created_at)} · {post.author_username}
+              </p>
+              <div class="post-detail-actions">
+                <a class="btn btn-ghost btn-small" href={`/history/${encodeURIComponent(post.id)}`}>← 返回记录</a>
+              </div>
+            </header>
+
+            {photosAdded && <p class="form-notice" role="status">图片已追加。</p>}
+            {photoDeleted && <p class="form-notice" role="status">图片已删除。</p>}
+
+            <div class="post-edit-grid">
+              <div class="card post-editor-card">
+                <p class="card-kicker">TEXT</p>
+                <h2>标题与正文</h2>
+                <form
+                  id="post-edit-form"
+                  class="post-editor-form"
+                  method="post"
+                  action={`/api/posts/${encodeURIComponent(post.id)}`}
+                  data-post-editor
+                  data-mode="update"
+                  data-success-url={`/history/${encodeURIComponent(post.id)}?saved=1`}
+                >
+                  <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                  <input type="hidden" name="intent" value="update" />
+                  <div class="field">
+                    <label for="post-title">标题</label>
+                    <input id="post-title" name="title" type="text" maxlength="80" required value={post.title} />
+                  </div>
+                  <div class="field">
+                    <label for="post-body">正文</label>
+                    <textarea id="post-body" name="body" rows="14" maxlength="5000" required>{post.body}</textarea>
+                    <p class="field-help">纯文本保存，当前版本 v{post.version}；保存后会递增版本。</p>
+                  </div>
+                  <p class="form-error" data-form-error role="alert" hidden></p>
+                  <div class="post-editor-actions">
+                    <button class="btn btn-primary" type="submit">保存文字</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="card post-editor-card">
+                <p class="card-kicker">PHOTOS</p>
+                <h2>图片管理</h2>
+                {photos.length > 0 ? (
+                  <div class="edit-photo-grid">
+                    {photos.map((photo, index) => (
+                      <div class="edit-photo">
+                        <img
+                          src={photo.url}
+                          alt={`${post.title} 的图片 ${index + 1}`}
+                          width={photo.width}
+                          height={photo.height}
+                          loading="lazy"
+                        />
+                        <form
+                          method="post"
+                          action={`/api/posts/${encodeURIComponent(post.id)}/photos/${encodeURIComponent(photo.id)}`}
+                          class="edit-photo-delete"
+                          data-photo-delete
+                          data-success-url={`/history/${encodeURIComponent(post.id)}/edit?photo=deleted`}
+                        >
+                          <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                          <button class="btn btn-danger btn-small" type="submit">删除图片</button>
+                        </form>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p class="field-help">这篇记录还没有图片。</p>
+                )}
+
+                <div class="post-append-block">
+                  <h3>追加图片</h3>
+                  <p class="field-help">当前 {photos.length} / {MAX_PHOTOS_PER_POST} 张。每张不超过 10 MB，只接受真实 PNG / JPEG / WebP。</p>
+                  <form
+                    id="post-photo-form"
+                    class="post-editor-form"
+                    method="post"
+                    action={`/api/posts/${encodeURIComponent(post.id)}/photos`}
+                    enctype="multipart/form-data"
+                    data-post-editor
+                    data-mode="append"
+                    data-existing-count={photos.length}
+                    data-success-url={`/history/${encodeURIComponent(post.id)}/edit?photos=added`}
+                  >
+                    <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                    <div class="field">
+                      <label for="post-photos">选择图片</label>
+                      <input
+                        id="post-photos"
+                        name="photos"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        data-photo-input
+                        data-max-photos={MAX_PHOTOS_PER_POST}
+                        disabled={atPhotoLimit}
+                      />
+                    </div>
+                    <div class="photo-preview" data-photo-preview hidden></div>
+                    <p class="photo-upload-status" data-photo-status role="status" aria-live="polite"></p>
+                    <p class="form-error" data-form-error role="alert" hidden></p>
+                    <button class="btn btn-primary" type="submit" disabled={atPhotoLimit}>追加图片</button>
+                  </form>
+                  {atPhotoLimit && <p class="field-help">已达到 12 张上限；删除一张后可以继续追加。</p>}
+                </div>
+              </div>
+            </div>
+
+            <div class="post-danger-zone">
+              <div>
+                <p class="card-kicker">DANGER ZONE</p>
+                <h2>删除这篇记录</h2>
+                <p class="field-help">删除会同时清理数据库关联与 R2 中的全部图片，操作不可撤销。</p>
+              </div>
+              <form
+                id="post-delete-form"
+                method="post"
+                action={`/api/posts/${encodeURIComponent(post.id)}`}
+                data-post-delete
+                data-success-url="/history"
+              >
+                <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                <input type="hidden" name="intent" value="delete" />
+                <button class="btn btn-danger" type="submit">删除整篇记录</button>
+              </form>
+            </div>
+          </>
+        ) : (
+          <div class="empty-panel">
+            <span class="status-pill">{loadError ? '读取失败' : forbidden ? '403 · 没有权限' : '404 · 没有这条记录'}</span>
+            <h1>{loadError ? '暂时无法读取建设记录' : forbidden ? '你不能编辑这条记录' : '这条建设记录不存在'}</h1>
+            <p>
+              {loadError
+                ? '请稍后刷新页面重试。'
+                : forbidden
+                  ? '只有作者本人、管理员与所有者可以编辑或管理这条记录。'
+                  : '它可能已被删除，或者链接里的 ID 有误。'}
+            </p>
+            <a class="btn btn-primary btn-small" href="/history">返回社区</a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../../scripts/post-editor';
+</script>

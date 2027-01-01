@@ -1,0 +1,95 @@
+{
+  "isDemo": true,
+  "canvas": { "width": 1000, "height": 680 },
+  "lines": [
+    {
+      "id": "demo-line-1",
+      "name": "DEMO 1 号线 · 东西主线",
+      "color": "#63dfbf",
+      "kind": "main",
+      "stationIds": ["far-west", "west", "west-mid", "central", "east-mid", "east", "far-east"]
+    },
+    {
+      "id": "demo-line-2",
+      "name": "DEMO 2 号线 · 南北主线",
+      "color": "#f0b35c",
+      "kind": "main",
+      "stationIds": ["north-far", "north", "north-mid", "central", "south-mid", "south", "south-far"]
+    },
+    {
+      "id": "demo-line-3",
+      "name": "DEMO 3 号线 · 北环",
+      "color": "#7bbcff",
+      "kind": "main",
+      "stationIds": ["west", "west-north", "north", "east-north", "east"]
+    },
+    {
+      "id": "demo-line-4",
+      "name": "DEMO 4 号线 · 南环",
+      "color": "#ff8d7a",
+      "kind": "main",
+      "stationIds": ["west", "west-south", "south", "east-south", "east"]
+    },
+    {
+      "id": "demo-line-5",
+      "name": "DEMO 5 号线 · 西北—东南斜线",
+      "color": "#c9a0ff",
+      "kind": "main",
+      "stationIds": ["northwest-far", "west-north", "central", "east-south", "southeast-far"]
+    },
+    {
+      "id": "demo-line-6",
+      "name": "DEMO 6 号线 · 东北—西南斜线",
+      "color": "#ffb0d0",
+      "kind": "main",
+      "stationIds": ["northeast-far", "east-north", "central", "west-south", "southwest-far"]
+    },
+    {
+      "id": "demo-line-7",
+      "name": "DEMO 7 号线 · 中心环线",
+      "color": "#8be28b",
+      "kind": "main",
+      "stationIds": ["central", "east-mid", "east", "east-south", "south", "south-mid"]
+    },
+    {
+      "id": "demo-line-8",
+      "name": "DEMO 8 号线 · 北支线",
+      "color": "#f3d37a",
+      "kind": "branch",
+      "stationIds": ["north", "branch-north-closed", "northeast-far"]
+    },
+    {
+      "id": "demo-line-9",
+      "name": "DEMO 9 号线 · 南支线",
+      "color": "#c6c9ff",
+      "kind": "branch",
+      "stationIds": ["south", "branch-south", "southeast-far"]
+    }
+  ],
+  "stations": [
+    { "id": "central", "name": "中央枢纽", "x": 500, "y": 340, "kind": "station", "status": "open" },
+    { "id": "west", "name": "西港", "x": 180, "y": 340, "kind": "station", "status": "open" },
+    { "id": "east", "name": "东港", "x": 820, "y": 340, "kind": "station", "status": "open" },
+    { "id": "north", "name": "北门", "x": 500, "y": 140, "kind": "junction", "status": "open" },
+    { "id": "south", "name": "南门", "x": 500, "y": 540, "kind": "junction", "status": "open" },
+    { "id": "west-north", "name": "西北台", "x": 280, "y": 190, "kind": "station", "status": "open" },
+    { "id": "east-north", "name": "东北台", "x": 720, "y": 190, "kind": "station", "status": "open" },
+    { "id": "west-south", "name": "西南台", "x": 280, "y": 490, "kind": "station", "status": "open" },
+    { "id": "east-south", "name": "东南台", "x": 720, "y": 490, "kind": "station", "status": "open" },
+    { "id": "west-mid", "name": "西门", "x": 340, "y": 340, "kind": "station", "status": "open" },
+    { "id": "east-mid", "name": "东门", "x": 660, "y": 340, "kind": "station", "status": "open" },
+    { "id": "north-mid", "name": "北中", "x": 500, "y": 240, "kind": "station", "status": "open" },
+    { "id": "south-mid", "name": "南中", "x": 500, "y": 440, "kind": "station", "status": "open" },
+    { "id": "far-west", "name": "远西", "x": 60, "y": 340, "kind": "station", "status": "open" },
+    { "id": "far-east", "name": "远东", "x": 940, "y": 340, "kind": "station", "status": "open" },
+    { "id": "north-far", "name": "北端", "x": 500, "y": 60, "kind": "station", "status": "open" },
+    { "id": "south-far", "name": "南端", "x": 500, "y": 620, "kind": "station", "status": "open" },
+    { "id": "northeast-far", "name": "东北端", "x": 820, "y": 80, "kind": "station", "status": "open" },
+    { "id": "southwest-far", "name": "西南端", "x": 180, "y": 600, "kind": "station", "status": "open" },
+    { "id": "northwest-far", "name": "西北端", "x": 180, "y": 80, "kind": "station", "status": "open" },
+    { "id": "southeast-far", "name": "东南端", "x": 820, "y": 600, "kind": "station", "status": "open" },
+    { "id": "branch-north-closed", "name": "北支线 · 未开放站", "x": 660, "y": 100, "kind": "station", "status": "closed" },
+    { "id": "branch-south", "name": "南支线 · 示例站", "x": 340, "y": 600, "kind": "station", "status": "open" }
+  ]
+}
+

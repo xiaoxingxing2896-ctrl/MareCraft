@@ -6,6 +6,7 @@ export type ErrorCode =
   | 'email_not_verified'
   | 'unauthorized'
   | 'forbidden'
+  | 'conflict'
   | 'csrf'
   | 'not_found'
   | 'method_not_allowed'
@@ -108,4 +109,3 @@ export function errorMessage(code: string | null): string {
       return '操作没有成功，请稍后重试。';
   }
 }
-

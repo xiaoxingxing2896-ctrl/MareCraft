@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const user = Astro.locals.user;
+const session = Astro.locals.session;
+if (!user || !session) {
+  return Astro.redirect(`/account/login?redirect=${encodeURIComponent('/history/new')}`);
+}
+const hasError = Astro.url.searchParams.has('error');
+---
+
+<BaseLayout title="发布建设记录" description="登录用户发布 MareCraft 社区建设记录与图片。">
+  <section class="page-shell post-editor-shell">
+    <div class="container post-editor-layout">
+      <div class="post-editor-intro">
+        <p class="eyebrow">NEW BUILD LOG</p>
+        <h1>留下这一笔。</h1>
+        <p class="page-lead">
+          写下一次建设、一次改动或一个故事。发布后，作者、管理员与所有者可以继续编辑，或追加、删除图片。
+        </p>
+        <div class="auth-rule" aria-hidden="true"></div>
+        <ul class="check-list">
+          <li>标题最多 80 字，正文最多 5000 字。</li>
+          <li>每篇最多 12 张图片，每张不超过 10 MB。</li>
+          <li>只接受真实的 PNG、JPEG、WebP 文件，服务端会检查文件头与尺寸。</li>
+          <li>标题与正文按纯文本保存，不执行任何用户 HTML 或脚本。</li>
+        </ul>
+        <p class="auth-aside">发布前请确认图片内容可公开分享。</p>
+      </div>
+
+      <div class="card post-editor-card">
+        {hasError && <p class="form-error" role="alert">上一步没有保存成功，请检查内容后重试。</p>}
+        <form
+          id="post-create-form"
+          class="post-editor-form"
+          method="post"
+          action="/api/posts"
+          enctype="multipart/form-data"
+          data-post-editor
+          data-mode="create"
+          data-existing-count="0"
+        >
+          <input type="hidden" name="csrfToken" value={session.csrfToken} />
+          <div class="field">
+            <label for="post-title">标题</label>
+            <input id="post-title" name="title" type="text" maxlength="80" required placeholder="例如：东侧农场的新灌溉渠" />
+          </div>
+          <div class="field">
+            <label for="post-body">正文</label>
+            <textarea
+              id="post-body"
+              name="body"
+              rows="12"
+              maxlength="5000"
+              required
+              placeholder="写下这次建设的过程、思路或想感谢的人。"
+            ></textarea>
+            <p class="field-help">纯文本保存，换行会保留；不会执行 HTML。</p>
+          </div>
+          <div class="field">
+            <label for="post-photos">图片（可选）</label>
+            <input
+              id="post-photos"
+              name="photos"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              data-photo-input
+              data-max-photos="12"
+            />
+            <p class="field-help">首图可选，单次请求只上传一张。PNG / JPEG / WebP，不超过 10 MB；创建后可在编辑页逐张追加，每篇最多 12 张。</p>
+          </div>
+          <div class="photo-preview" data-photo-preview hidden></div>
+          <p class="photo-upload-status" data-photo-status role="status" aria-live="polite"></p>
+          <p class="form-error" data-form-error role="alert" hidden></p>
+          <div class="post-editor-actions">
+            <a class="btn btn-ghost" href="/history">取消</a>
+            <button class="btn btn-primary" type="submit">发布记录</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../scripts/post-editor';
+</script>

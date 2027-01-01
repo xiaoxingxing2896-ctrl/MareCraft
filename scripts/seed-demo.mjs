@@ -304,6 +304,13 @@ for (const [id, world, category, x, z, title, description, email, isPublic] of m
   );
 }
 
+const transitDemo = JSON.parse(fs.readFileSync(path.join(root, 'data', 'transit-demo.json'), 'utf8'));
+sql.push(
+  `INSERT OR IGNORE INTO transit_documents (id, data_json, version, updated_by, updated_at)
+   VALUES (1, ${quote(JSON.stringify(transitDemo))}, 1,
+           (SELECT id FROM users WHERE email = 'owner@test.local'), ${quote(now)});`,
+);
+
 for (const { key, file } of uploads) {
   run('npx.cmd', [
     'wrangler',
@@ -323,4 +330,6 @@ const sqlPath = path.join(root, '.wrangler', 'seed-demo.sql');
 fs.writeFileSync(sqlPath, sql.join('\n') + '\n', 'utf8');
 run('npx.cmd', ['wrangler', 'd1', 'execute', 'DB', remote ? '--remote' : '--local', '--file', sqlPath]);
 
-console.log(`Seeded ${uploads.length} DEMO tiles and ${markers.length} DEMO markers (${remote ? 'remote' : 'local'}).`);
+console.log(
+  `Seeded ${uploads.length} DEMO tiles, ${markers.length} DEMO markers and 9 DEMO transit lines (${remote ? 'remote' : 'local'}).`,
+);

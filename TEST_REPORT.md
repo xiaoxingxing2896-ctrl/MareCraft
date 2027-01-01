@@ -1,13 +1,13 @@
 # MareCraft 测试报告
 
-> 本文件按阶段追加实际测试结果。Phase 1–3 记录见下；Phase 4–7 完成后继续补充，最终报告在 Phase 8 收口。  
+> 本文件按阶段追加实际测试结果。Phase 1–4 记录见下；Phase 5–7 完成后继续补充，最终报告在 Phase 8 收口。  
 > 测试日期：2027-01-01（Asia/Shanghai）  
 > 环境：Windows、Node.js v26.14.0、npm 11.21.3、Astro 7.4.4、`@astrojs/cloudflare` 14.4.11、Wrangler 4.177.0、Playwright 1.66.1、Microsoft Edge（`channel: msedge`）  
 > 应用：本地 Cloudflare Worker 预览（`astro preview`）+ 本地 D1；`TEST_MODE=true`。
 
 ## 1. 测试范围与边界
 
-- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面与 Phase 3 地图/标注系统，不包含 Phase 4–6 尚未实现的业务页面。
+- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面、Phase 3 地图/标注系统与 Phase 4 社区/图片/交通系统，不包含 Phase 5–6 尚未实现的业务页面。
 - 测试账号：`owner@test.local`（owner）、`admin@test.local`（admin）、`user@test.local`（user）；测试密码由 `TEST_INIT_PASSWORD` 提供，本次采用文档默认值 `McMapTest123`。
 - 测试数据库：`.wrangler/state` 中的本地 D1；通过 `wrangler d1 migrations apply DB --local` 建表，通过种子脚本写入账号。
 - 测试站点只在本地 HTTP 启动，未部署到 Cloudflare；**本报告不包含线上部署、真实邮件或 HTTPS/Secure Cookie 的实际验证**。
@@ -196,7 +196,63 @@ Phase 1 的**基础设施与认证 MVP 已完成本地实际测试**：Vitest 6/
 - 覆盖层优先读取规则已验证；正式的瓦片上传/替换/删除管理台、PNG 结构/尺寸/8MB 校验、并发 ETag 冲突与层选择删除属于 Phase 6，尚未实现。
 - 本轮未部署 Cloudflare、未验证真实 D1/R2 远程资源、未接入 Minecraft 游戏服状态来源；站点健康显示的是真实 `/api/health` 站点+数据库结果，不是游戏服在线状态。
 
-## 11. 当前结论
+## 11. Phase 4（社区、图片与地狱交通）
 
-截至 Phase 3：Vitest 15/15、Playwright 22/22、Astro/客户端 TypeScript check 0 errors、Worker 构建成功。  
-Phase 1 认证 MVP、Phase 2 门户页面与 Phase 3 地图/标注系统已本地实测；Phase 4 及之后的功能、触屏设备专项、Secure 本地不可见项、Cloudflare 线上部署、真实邮件/限流与游戏服状态仍未完成或未验证。
+测试日期：2027-01-01。新增范围：公开图文流/分页/详情/新建/编辑/删除；作者、admin、owner 管理权限；单图单请求上传；PNG/JPEG/WebP 严格解析；标题/正文和图片上限；R2 清理与缓存；XSS/CSRF；响应式网格与灯箱；9 条 DEMO 线路交通查看器、站点详情/高亮/缩放平移/键盘；维护模式节点编辑、D1 版本冲突和 JSON/SVG/PNG 导出。
+
+### 11.1 执行结果
+
+| 命令/操作 | 结果 |
+|---|---|
+| `npm run check` | 83 个文件，0 errors、0 warnings、0 hints；包含独立客户端 TypeScript 检查 |
+| `npm test` | 6 个测试文件，26/26 通过；新增帖子校验 4 项、图片解析 4 项、交通校验/渲染 3 项 |
+| `npm run db:seed:demo` | 15 张地图瓦片、12 条标注、9 条 DEMO 交通线路/23 个站点；交通文档写入 D1 版本 v1 |
+| `npm run test:e2e` | 34/34 通过，2.4m；包含 build → migrate → seed-test → seed-demo → Playwright |
+| `npm run build` | 成功；小脚本保持外部模块，严格 CSP 下无内联脚本拦截 |
+
+### 11.2 新增测试与证据
+
+文件：`tests/unit/post-validation.test.ts`、`tests/unit/image.test.ts`、`tests/unit/transit.test.ts`、`tests/e2e/posts.api.spec.ts`、`tests/e2e/posts.ui.spec.ts`、`tests/e2e/transit.api.spec.ts`、`tests/e2e/transit.ui.spec.ts`
+
+| # | 账号/角色 | 步骤 | 预期 | 实际 | 结论 |
+|---|---|---|---|---|---|
+| U15–U18 | 不涉及账号 | 帖子标题 80/81、正文 5000/5001、空/类型错误、部分更新与分页参数 | 边界正确；类型错误和超限返回字段错误 | 符合 | 通过 |
+| U19–U22 | 不涉及账号 | 读取真实 PNG/JPEG/WebP 尺寸；修改 CRC、截断、空、0 尺寸、错误 RIFF/VP8 签名、超大字节 | 合法格式取到宽高；空/截断/畸形/0 尺寸/超大全部拒绝 | 符合 | 通过 |
+| U23–U25 | 不涉及账号 | 9 条 DEMO 线路校验；孤立站点/过短线路/重复站点/非法颜色/越界；SVG 名称转义 | DEMO 通过校验；非法数据拒绝；SVG 输出转义且带 DEMO 标记 | 符合 | 通过 |
+| P4-API1 | 游客、user | 游客发帖；缺 CSRF；标题/正文超限；两张图同请求；伪造 PNG、SVG、超大文件；真实 PNG/JPEG/WebP | 游客 401、缺 CSRF 403、字段错误 422；伪造 SVG/超限/多图拒绝；合法三格式 201 并返回 32×24 | 符合 | 通过 |
+| P4-API2 | user、admin、owner | 跨用户编辑/删除/删图；admin 和 owner 管理；版本递增；缺 CSRF；PATCH 非法文本 | 普通用户 403；admin/owner 200；版本递增；缺 CSRF 403；非法 422 | 符合 | 通过 |
+| P4-API3 | user、游客 | 连续追加 12 张、第 13 张、两张同请求、删一图、再追加、删帖 | 第 13 张 422；单图规则 422；删除后剩余 11，再追加回到 12；删帖后帖子与所有图片 URL 404 | 符合 | 通过 |
+| P4-UI1 | 游客 | `/history` 列表、7 篇分页、最新在前、深链接第 2 页、列表 HTML 不含 script、含 script/img 的用户文本 | 6 篇/第 1 页、第 2 页最深旧记录、无脚本、XSS 文本按纯文本显示、无 alert | 符合 | 通过 |
+| P4-UI2 | user | 上传伪 PNG 失败后检查标题/正文/文件与预览仍在；更换真 PNG 创建；详情 XSS；灯箱打开/关闭 | 失败保留输入并显示错误；创建成功；文本不执行；灯箱 1/1 打开并关闭 | 符合 | 通过 |
+| P4-UI3 | user | 编辑标题/正文并保存；追加 JPEG；详情灯箱 1/2→2/2→1/2；删一张图；整帖删除 | 保存版本递增；追加成功；切换/关闭正确；删图旧 URL 404；删帖后剩余图片 URL 与帖子 API 404 | 符合 | 通过 |
+| P4-UI4 | user、390px 视口 | 窄屏打开灯箱、切换下一张、关闭；检查灯箱宽度 | 灯箱宽度不超过 390px，切换/关闭控件可用 | 符合 | 通过 |
+| P4-TAPI1 | 游客、user、admin | GET 交通文档；游客/user/缺 CSRF 写；非法版本；移除仍被引用站点 | GET 200、9 线/23 站/DEMO；写 401/403；非法 422；数据未变 | 符合 | 通过 |
+| P4-TAPI2 | admin、owner、游客 | admin 保存改名和坐标；public 读取；owner 用旧版本保存；owner 用最新版本恢复 | version+1、updatedBy=test_admin；旧版本 409 currentVersion 正确；owner 恢复成功 | 符合 | 通过 |
+| P4-TUI1 | 游客、user | 9 线/23 站/4 图例；站点详情、换乘/支线/未开放；悬停与选中线路高亮；缩放按钮、滚轮、鼠标拖动、键盘平移/缩放、复位；普通 user `?edit=1` | 公开页无编辑入口；中央枢纽 5 条高亮/4 条淡化；北门 3 条高亮；缩放/平移/复位/键盘正确；user 无维护编辑器 | 符合 | 通过 |
+| P4-TUI2 | admin | 维护模式新增节点、改名、删除、撤销、拖动节点；保存；外部账号制造新版本后再次保存 | 节点可增删/拖动/撤销；保存版本 +1 且 D1 含新节点、线路引用和坐标；陈旧保存显示冲突与服务器版本；未保存编辑保留 | 符合 | 通过 |
+| P4-TUI3 | admin | 新增并改名节点但不保存，导出 JSON、SVG、PNG | JSON 含新节点；SVG 含新节点/9 号线/DEMO/viewBox；PNG 签名正确，尺寸 2000×1360 | 符合 | 通过 |
+
+### 11.3 上传、删除与缓存的细节证据
+
+- 图片读取接口在每次请求时先查 D1 图片记录，再读 R2；记录删除后返回 404。测试使用 Playwright `APIRequestContext` 和新建请求访问旧 URL，确认删图/删帖后返回 404。
+- 帖子图片响应为 `Cache-Control: public, max-age=86400, stale-while-revalidate=0` 并带 ETag/304。**服务端删除后，新的请求立即 404；已经被浏览器缓存的副本可能保留到 24h 过期**；要立即验证应使用新浏览器上下文、禁用缓存或 `APIRequestContext`。该边界已写入设计系统与状态表。
+- R2 删除按对象重试 2 次，并记录失败 key/attempt；整帖删除若部分失败，会删除成功对象的 D1 行、保留失败对象及其记录并返回 500 供重试；该故障分支只做了代码审查，**未做 R2 故障注入**。
+
+### 11.4 视觉证据（本机，不进入 Git）
+
+- `reports/phase-4/community-feed.png`
+- `reports/phase-4/community-detail.png`
+- `reports/phase-4/transit-viewer.png`
+- `reports/phase-4/transit-editor.png`
+
+### 11.5 Phase 4 的边界
+
+- 社区测试生成的真实测试帖子与图片都在测试结束时清理；地图/交通仍是明确 DEMO 示例，不代表真实服务器内容。
+- 灯箱与社区上传/编辑器脚本按页加载；免费/公开列表页仍保持 0 JS。
+- 交通触屏双指手势代码已实现，但只在桌面浏览器用鼠标/键盘/滚轮验证；未做真实触屏设备专项。
+- R2 故障注入、异常网络下的大文件上传中断、真实邮件/限流、Secure Cookie HTTPS、Cloudflare 线上部署均未验证。
+
+## 12. 当前结论
+
+截至 Phase 4：Vitest 26/26、Playwright 34/34、Astro/客户端 TypeScript check 0 errors、Worker 构建成功。  
+Phase 1 认证 MVP、Phase 2 门户页面、Phase 3 地图/标注与 Phase 4 社区/图片/交通系统已本地实测；Phase 5 及之后的功能、触屏设备专项、R2 故障注入、Secure 本地不可见项、Cloudflare 线上部署、真实邮件/限流与游戏服状态仍未完成或未验证。

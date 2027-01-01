@@ -6,5 +6,10 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   session: false,
   devToolbar: { enabled: false },
+  vite: {
+    build: {
+      // Keep small page scripts as external files so the strict script-src 'self' CSP holds.
+      assetsInlineLimit: 0,
+    },
+  },
 });
-

@@ -1,19 +1,120 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+import { formatDate } from '../lib/format';
+import { POST_PAGE_SIZE, excerpt, parsePage } from '../lib/post-validation';
+import { listPosts, serializePostList } from '../lib/posts';
+
+const user = Astro.locals.user;
+const page = parsePage(Astro.url.searchParams.get('page'));
+const loginHref = `/account/login?redirect=${encodeURIComponent('/history/new')}`;
+
+let data: Awaited<ReturnType<typeof listPosts>> | null = null;
+let loadError = false;
+try {
+  data = await listPosts(page, POST_PAGE_SIZE);
+} catch (error) {
+  console.error('History page load failed', error);
+  loadError = true;
+}
+const items = (data?.posts ?? []).map((post) => ({
+  row: post,
+  view: serializePostList(post),
+  excerpt: excerpt(post.body),
+}));
+const totalPages = data?.totalPages ?? 1;
+const total = data?.total ?? 0;
+const pageHref = (target: number) => (target <= 1 ? '/history' : `/history?page=${target}`);
 ---
 
-<BaseLayout title="社区与建设记录">
-  <PlaceholderPage
-    eyebrow="BUILD LOG / COMMUNITY"
-    title="社区与建设记录"
-    lead="公开图文流、登录发帖、图片上限与灯箱会在 Phase 4 接入。"
-    phase="Phase 4"
-    items={[
-      '最新在前的图文流与分页',
-      '标题 ≤80 字、正文 ≤5000 字、每帖最多 12 张图、单张 ≤10 MB',
-      '作者与管理员编辑、删图、删帖及 R2 图片清理',
-    ]}
-  />
-</BaseLayout>
+<BaseLayout title="社区与建设记录" description="MareCraft 社区公开发布的建设记录与图片；最新在前，按页浏览。">
+  <section class="page-shell community-shell">
+    <div class="container">
+      <div class="community-heading">
+        <div>
+          <p class="eyebrow">BUILD LOG / COMMUNITY</p>
+          <h1>社区与建设记录</h1>
+          <p class="page-lead">
+            每一篇记录都先是最新的故事。按发布时间倒序排列，所有图片和正文都来自登录用户；示例内容会明确标为 DEMO。
+          </p>
+        </div>
+        {
+          user ? (
+            <a class="btn btn-primary" href="/history/new">发布建设记录</a>
+          ) : (
+            <a class="btn btn-primary" href={loginHref}>登录后发布</a>
+          )
+        }
+      </div>
 
+      {loadError && <p class="form-error" role="alert">建设记录暂时加载失败，请稍后刷新重试。</p>}
+
+      {
+        items.length > 0 ? (
+          <>
+            <p class="community-summary" role="status">
+              共 {total} 篇记录 · 当前第 {page} / {totalPages} 页 · 最新发布在前
+            </p>
+            <div class="post-feed">
+              {items.map(({ row, view, excerpt: summary }) => (
+                <article class:list={['post-card', { 'post-card-with-cover': Boolean(view.coverPhotoUrl) }]}>
+                  {view.coverPhotoUrl && (
+                    <a
+                      class="post-card-cover"
+                      href={`/history/${encodeURIComponent(row.id)}`}
+                      tabindex="-1"
+                      aria-hidden="true"
+                    >
+                      <img
+                        src={view.coverPhotoUrl}
+                        alt=""
+                        width={view.coverWidth ?? undefined}
+                        height={view.coverHeight ?? undefined}
+                        loading="lazy"
+                      />
+                    </a>
+                  )}
+                  <div class="post-card-body">
+                    <p class="post-meta">
+                      {view.isDemo && <span class="demo-badge">DEMO</span>}
+                      <time datetime={view.createdAt}>{formatDate(view.createdAt)}</time>
+                      <span>· {view.authorUsername}</span>
+                      <span>· {view.photoCount} 张图片</span>
+                    </p>
+                    <h2><a href={`/history/${encodeURIComponent(row.id)}`}>{view.title}</a></h2>
+                    <p class="post-excerpt">{summary}</p>
+                    <a class="text-link" href={`/history/${encodeURIComponent(row.id)}`}>打开记录 →</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {
+              totalPages > 1 && (
+                <nav class="post-pagination" aria-label="建设记录分页">
+                  {page > 1 && <a class="btn btn-ghost btn-small" href={pageHref(page - 1)}>← 上一页</a>}
+                  <span>第 {page} / {totalPages} 页</span>
+                  {page < totalPages && <a class="btn btn-ghost btn-small" href={pageHref(page + 1)}>下一页 →</a>}
+                </nav>
+              )
+            }
+          </>
+        ) : (
+          <div class="empty-panel">
+            <span class="status-pill">{page > 1 ? '这一页没有记录' : '暂无公开记录'}</span>
+            <p>
+              {page > 1
+                ? '当前深链接没有对应内容。可以回到第一页，或重新从最新记录开始浏览。'
+                : '还没有公开的建设记录。登录后发布第一篇，把一次建设、一张截图和一个故事留在这里。'}
+            </p>
+            {page > 1 ? (
+              <a class="btn btn-ghost btn-small" href="/history">回到第一页</a>
+            ) : (
+              <a class="btn btn-ghost btn-small" href={user ? '/history/new' : loginHref}>
+                {user ? '发布第一篇' : '登录后发布'}
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
