@@ -1,19 +1,321 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PlaceholderPage from '../components/PlaceholderPage.astro';
+import { roleLabels } from '../data/site';
+import {
+  MARKER_CATEGORIES,
+  WORLDS,
+  isWorld,
+  listVisibleMarkers,
+  markerCategoryMeta,
+  serializeMarker,
+  type World,
+} from '../lib/map';
+
+const requestedWorld = Astro.url.searchParams.get('world');
+const world: World = isWorld(requestedWorld) ? requestedWorld : 'overworld';
+const worldMeta = WORLDS.find((entry) => entry.id === world) ?? WORLDS[0];
+const viewer = Astro.locals.user;
+const session = Astro.locals.session;
+const viewerLabel = viewer ? roleLabels[viewer.role] : '';
+
+let markers: ReturnType<typeof serializeMarker>[] = [];
+let loadError = false;
+try {
+  const rows = await listVisibleMarkers(world, viewer);
+  markers = rows.map((row) => serializeMarker(row, viewer));
+} catch (error) {
+  console.error('Map page marker load failed', error);
+  loadError = true;
+}
+
+const items = markers.map((marker) => ({ ...marker, meta: markerCategoryMeta(marker.category) }));
+const demoPresent = items.some((marker) => marker.isDemo);
+const publicCount = markers.filter((marker) => marker.isPublic).length;
+const privateCount = markers.length - publicCount;
+const loginHref = `/account/login?redirect=${encodeURIComponent(`/map?world=${world}`)}`;
 ---
 
-<BaseLayout title="地图">
-  <PlaceholderPage
-    eyebrow="WORLD MAP"
-    title="Minecraft 地图"
-    lead="主世界、下界、末地三维度地图将在 Phase 3 接入。现在先把导航与布局位置留好。"
-    phase="Phase 3"
-    items={[
-      '1024×1024 原生瓦片按需加载与覆盖层优先',
-      'Minecraft 北向上 X/Z 坐标、缩放、平移与坐标跳转',
-      '七类标注的 CRUD、公开/私有权限、搜索筛选与地图双向高亮',
-    ]}
-  />
+<BaseLayout title="地图" description="MareCraft 三维度 Minecraft 地图、按需瓦片、坐标跳转与七类标注。">
+  <section class="map-shell">
+    <div class="container map-container">
+      <header class="map-heading">
+        <div>
+          <p class="eyebrow">WORLD MAP / X · Z</p>
+          <h1>Minecraft 地图</h1>
+          <p class="page-lead">
+            在主世界、下界与末地之间切换，按 Minecraft 的 X/Z 坐标寻找地点。地图瓦片按视口加载，覆盖层优先于同坐标的底图。
+          </p>
+        </div>
+        <nav class="world-tabs" aria-label="地图维度">
+          {
+            WORLDS.map((entry) => (
+              <a
+                href={`/map?world=${entry.id}`}
+                class:list={['world-tab', { active: entry.id === world }]}
+                aria-current={entry.id === world ? 'page' : undefined}
+              >
+                <span class="world-tab-short">{entry.short}</span>
+                <span>{entry.label}</span>
+              </a>
+            ))
+          }
+        </nav>
+      </header>
+
+      {
+        demoPresent && (
+          <div class="map-demo-notice">
+            <span class="demo-badge">DEMO</span>
+            <p>当前地图瓦片与标注为示例数据，不代表服务器真实地形或建筑；真实瓦片接入后会替换并另行标注。</p>
+          </div>
+        )
+      }
+
+      {
+        loadError && (
+          <p class="form-error map-load-error" role="alert">
+            标注列表暂时加载失败。地图瓦片仍会尝试读取，请稍后刷新页面重试。
+          </p>
+        )
+      }
+
+      <div class="map-stats-row">
+        <div class="map-stats" id="map-stats" data-total={items.length}>
+          <span><strong id="marker-visible-count">{items.length}</strong> / <span id="marker-total-count">{items.length}</span> 条可见标注</span>
+          <span>公开 {publicCount}</span>
+          {privateCount > 0 && <span>私有 {privateCount}</span>}
+        </div>
+        <p class="map-viewer-note">
+          {
+            viewer
+              ? `以${viewerLabel}身份查看：${viewer.role === 'admin' || viewer.role === 'owner' ? '可查看并管理全部标注。' : '可编辑自己的标注；私有标注仅自己与管理员可见。'}`
+              : '游客视图：仅显示公开标注。登录后可新增标注并管理自己的内容。'
+          }
+        </p>
+      </div>
+
+      <div class="map-workspace">
+        <aside class="map-sidebar" aria-label="标注筛选与管理">
+          <div class="map-toolbar">
+            <div>
+              <p class="eyebrow eyebrow-tight">{worldMeta.short}</p>
+              <h2 class="map-sidebar-title">{worldMeta.label}标注</h2>
+            </div>
+            {
+              viewer ? (
+                <button type="button" class="btn btn-primary btn-small" id="marker-add">新增标注</button>
+              ) : (
+                <a class="btn btn-primary btn-small" href={loginHref}>登录后新增</a>
+              )
+            }
+          </div>
+
+          <div class="map-filters">
+            <div class="field map-search-field">
+              <label for="marker-search">搜索标注</label>
+              <input
+                id="marker-search"
+                type="search"
+                autocomplete="off"
+                placeholder="标题、描述、拥有者…"
+              />
+            </div>
+            <div class="map-filter-row">
+              <div class="field">
+                <label for="marker-filter-category">类别</label>
+                <select id="marker-filter-category">
+                  <option value="all">全部类别</option>
+                  {MARKER_CATEGORIES.map((category) => <option value={category.id}>{category.label}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for="marker-filter-visibility">可见性</label>
+                <select id="marker-filter-visibility">
+                  <option value="all">全部</option>
+                  <option value="public">公开</option>
+                  <option value="private">私有</option>
+                </select>
+              </div>
+              {
+                viewer && (
+                  <label class="map-check">
+                    <input type="checkbox" id="marker-mine-filter" />
+                    <span>仅我的</span>
+                  </label>
+                )
+              }
+            </div>
+          </div>
+
+          <p class="map-filter-note" id="marker-filter-note" role="status" aria-live="polite">
+            显示 {items.length} / {items.length} 条标注
+          </p>
+
+          <ul id="marker-list" class="marker-list" aria-label="可见标注列表">
+            {
+              items.map((item) => (
+                <li
+                  class="marker-row"
+                  data-marker-id={item.id}
+                  data-world={item.world}
+                  data-x={item.x}
+                  data-z={item.z}
+                  data-title={item.title}
+                  data-description={item.description}
+                  data-category={item.category}
+                  data-category-label={item.meta.label}
+                  data-symbol={item.meta.symbol}
+                  data-icon={item.icon}
+                  data-owner-id={item.ownerId}
+                  data-owner-username={item.ownerUsername}
+                  data-public={item.isPublic ? '1' : '0'}
+                  data-demo={item.isDemo ? '1' : '0'}
+                  data-can-edit={item.canEdit ? '1' : '0'}
+                >
+                  <div class="marker-row-main">
+                    <button
+                      type="button"
+                      class="marker-focus"
+                      data-action="focus"
+                      aria-label={`在地图上定位 ${item.title}`}
+                    >
+                      <span class:list={['marker-symbol', `category-${item.category}`]} aria-hidden="true">
+                        {item.icon || item.meta.symbol}
+                      </span>
+                      <span class="marker-row-body">
+                        <span class="marker-row-title">{item.title}</span>
+                        <span class="marker-row-meta">
+                          <span>{item.meta.label}</span>
+                          <span>X {item.x} / Z {item.z}</span>
+                        </span>
+                      </span>
+                    </button>
+                    {
+                      item.canEdit && (
+                        <div class="marker-row-actions">
+                          <button type="button" class="marker-action" data-action="edit">编辑</button>
+                          <button type="button" class="marker-action marker-action-danger" data-action="delete">删除</button>
+                        </div>
+                      )
+                    }
+                  </div>
+                  <div class="marker-row-tags">
+                    {item.isDemo && <span class="demo-badge">DEMO</span>}
+                    {!item.isPublic && <span class="status-pill status-private">私有</span>}
+                    <span class="marker-owner">{item.ownerUsername}</span>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <p id="marker-empty" class="map-empty" hidden={items.length > 0}>
+            {items.length === 0 ? '当前维度还没有可见标注。' : '当前筛选没有匹配的标注。'}
+          </p>
+        </aside>
+
+        <div class="map-main">
+          <div class="map-statusbar">
+            <span class="map-health" id="map-health" role="status">站点健康检查中…</span>
+            <span id="map-tile-status">瓦片待加载</span>
+            <span class="map-center">中心 <strong id="map-center-coords">X 0 / Z 0</strong></span>
+            <span class="map-cursor">光标 <strong id="map-cursor-coords">X — / Z —</strong></span>
+          </div>
+
+          <div class="map-viewport">
+            <div
+              id="map"
+              class="map-canvas"
+              data-world={world}
+              data-world-label={worldMeta.label}
+              data-csrf-token={session?.csrfToken ?? ''}
+              data-user-id={viewer?.id ?? ''}
+              data-user-name={viewer?.username ?? ''}
+            ></div>
+            <div id="map-loading" class="map-loading" role="status">瓦片加载中…</div>
+            {demoPresent && <span class="map-demo-stamp">DEMO · 示例地图</span>}
+            <span class="map-compass" aria-hidden="true"><span class="map-compass-north">N</span><span class="map-compass-arrow">↑</span></span>
+          </div>
+
+          <div class="map-tools">
+            <form id="map-jump" class="map-jump">
+              <span class="map-jump-label">坐标跳转</span>
+              <label for="jump-x">X</label>
+              <input id="jump-x" name="x" type="number" step="1" inputmode="numeric" required placeholder="0" />
+              <label for="jump-z">Z</label>
+              <input id="jump-z" name="z" type="number" step="1" inputmode="numeric" required placeholder="0" />
+              <button type="submit" class="btn btn-ghost btn-small">跳转</button>
+              <button type="button" class="btn btn-ghost btn-small" id="map-reset">回到瓦片范围</button>
+            </form>
+            <p class="map-jump-message" id="map-jump-message" role="status" aria-live="polite"></p>
+          </div>
+
+          <p class="map-map-note">
+            坐标按 Minecraft 习惯显示：X 向东增大，Z 向南增大，地图上方为北。当前使用站点健康状态；游戏服务器在线状态尚未接入。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    viewer && (
+      <dialog id="marker-dialog" class="marker-dialog" aria-labelledby="marker-dialog-title">
+        <form id="marker-form" class="marker-form">
+          <div class="marker-dialog-head">
+            <div>
+              <p class="eyebrow eyebrow-tight">MARKER</p>
+              <h2 id="marker-dialog-title">新增标注</h2>
+            </div>
+            <button type="button" class="dialog-close" id="marker-close" aria-label="关闭">×</button>
+          </div>
+          <input type="hidden" id="marker-id" />
+          <input type="hidden" id="marker-world" value={world} />
+
+          <div class="field">
+            <label for="marker-title">标题</label>
+            <input id="marker-title" type="text" required maxlength="80" placeholder="例如：东侧农场" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="marker-x">X 坐标</label>
+              <input id="marker-x" type="number" step="1" required inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="marker-z">Z 坐标</label>
+              <input id="marker-z" type="number" step="1" required inputmode="numeric" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="marker-category">类别</label>
+              <select id="marker-category" required>
+                {MARKER_CATEGORIES.map((category) => <option value={category.id}>{category.label}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="marker-icon">图标（最多 3 个字符，可选）</label>
+              <input id="marker-icon" type="text" maxlength="3" placeholder="默认使用类别符号" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="marker-description">描述</label>
+            <textarea id="marker-description" rows="4" maxlength="500" placeholder="补充这个地点的说明，最多 500 个字符。"></textarea>
+          </div>
+          <label class="map-check marker-public-check">
+            <input type="checkbox" id="marker-public" checked />
+            <span>公开（取消勾选后仅自己与管理员可见）</span>
+          </label>
+          <p id="marker-form-error" class="form-error" role="alert" hidden></p>
+          <div class="marker-form-actions">
+            <button type="button" class="btn btn-ghost" id="marker-cancel">取消</button>
+            <button type="submit" class="btn btn-primary">保存标注</button>
+          </div>
+        </form>
+      </dialog>
+    )
+  }
 </BaseLayout>
 
+<script>
+  import '../scripts/map';
+</script>

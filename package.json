@@ -10,11 +10,12 @@
     "dev": "node scripts/run-with-temp.mjs astro dev",
     "build": "node scripts/run-with-temp.mjs astro build",
     "preview": "node scripts/run-with-temp.mjs astro preview",
-    "check": "node scripts/run-with-temp.mjs astro check",
+    "check": "node scripts/run-with-temp.mjs astro check && tsc -p tsconfig.client.json --noEmit",
     "test": "vitest run",
-    "test:e2e": "npm run build && npm run db:migrate:local && npm run db:seed:test && playwright test",
+    "test:e2e": "npm run build && npm run db:migrate:local && npm run db:seed:test && npm run db:seed:demo && playwright test",
     "db:migrate:local": "node scripts/run-with-temp.mjs wrangler d1 migrations apply DB --local",
     "db:seed:test": "node scripts/seed-test-accounts.mjs --local",
+    "db:seed:demo": "node scripts/seed-demo.mjs --local",
     "deploy": "npm run build && node scripts/run-with-temp.mjs wrangler deploy"
   },
   "dependencies": {

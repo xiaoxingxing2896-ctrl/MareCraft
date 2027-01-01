@@ -1,13 +1,13 @@
 # MareCraft 测试报告
 
-> 本文件按阶段追加实际测试结果。Phase 1–2 记录见下；Phase 3–7 完成后继续补充，最终报告在 Phase 8 收口。  
+> 本文件按阶段追加实际测试结果。Phase 1–3 记录见下；Phase 4–7 完成后继续补充，最终报告在 Phase 8 收口。  
 > 测试日期：2027-01-01（Asia/Shanghai）  
 > 环境：Windows、Node.js v26.14.0、npm 11.21.3、Astro 7.4.4、`@astrojs/cloudflare` 14.4.11、Wrangler 4.177.0、Playwright 1.66.1、Microsoft Edge（`channel: msedge`）  
 > 应用：本地 Cloudflare Worker 预览（`astro preview`）+ 本地 D1；`TEST_MODE=true`。
 
 ## 1. 测试范围与边界
 
-- 本报告覆盖 Phase 1 基础设施/认证 MVP 与 Phase 2 门户页面，不包含 Phase 3–6 尚未实现的业务页面。
+- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面与 Phase 3 地图/标注系统，不包含 Phase 4–6 尚未实现的业务页面。
 - 测试账号：`owner@test.local`（owner）、`admin@test.local`（admin）、`user@test.local`（user）；测试密码由 `TEST_INIT_PASSWORD` 提供，本次采用文档默认值 `McMapTest123`。
 - 测试数据库：`.wrangler/state` 中的本地 D1；通过 `wrangler d1 migrations apply DB --local` 建表，通过种子脚本写入账号。
 - 测试站点只在本地 HTTP 启动，未部署到 Cloudflare；**本报告不包含线上部署、真实邮件或 HTTPS/Secure Cookie 的实际验证**。
@@ -148,7 +148,55 @@ Phase 1 的**基础设施与认证 MVP 已完成本地实际测试**：Vitest 6/
 - 首页“近期建设”目前展示空状态，真实帖子列表要等 Phase 4 的帖子/相册实现后再做有内容的验证；
 - 地图、社区、交通、Wiki 页面仍是明确标注的建设中占位页，未冒充完成。
 
-## 10. 当前结论
+## 10. Phase 3（地图与标注）
 
-截至 Phase 2：Vitest 8/8、Playwright 16/16、Astro check 0 errors、Worker 构建成功。  
-Phase 1 认证 MVP 与 Phase 2 门户页面已本地实测；Phase 3 及之后的功能、Secure 本地不可见项、Cloudflare 线上部署、真实邮件与限流仍未完成或未验证。
+测试日期：2027-01-01。新增范围：三维度地图、Leaflet 按视口加载、有效瓦片与覆盖层优先、七类标注、公开/私有权限、标注 CRUD API、CSRF、R2 瓦片读取与缓存、标注筛选/搜索、坐标跳转/光标坐标/中心读数、列表与地图双向高亮、DEMO 地图种子。
+
+### 10.1 执行结果
+
+| 命令 | 结果 |
+|---|---|
+| `npm run check` | 59 个文件，0 errors、0 warnings、0 hints；包含 `astro check` 与独立的客户端 `tsc -p tsconfig.client.json --noEmit` |
+| `npm test` | 3 个测试文件，15/15 通过（新增 7 个标注校验测试） |
+| `npm run db:seed:demo` | 生成并上传 15 张 1024×1024 DEMO PNG 到本地 R2；写入 12 条 DEMO 标注（11 公开、1 私有） |
+| `npm run test:e2e` | 22/22 通过，1.1m；流程为 build → migrate → seed-test → seed-demo → Playwright |
+| `npm run build` | 成功（由 `npm run test:e2e` 在干净流程中执行） |
+
+### 10.2 新增测试与证据
+
+文件：`tests/unit/markers.test.ts`、`tests/e2e/map.api.spec.ts`、`tests/e2e/map.ui.spec.ts`
+
+| # | 账号/角色 | 步骤 | 预期 | 实际 | 证据 | 结论 |
+|---|---|---|---|---|---|---|
+| U9 | 不涉及账号 | 传入合法标注字段、首尾空格与 4 字符图标 | 字段被 trim，图标截断为 3 个字符，新标注 isDemo=false | 符合 | Vitest markers 7/7 | 通过 |
+| U10 | 不涉及账号 | X/Z 使用数字字符串、整数 | 接受并转为整数；1.5、`abc`、`1e3`、超出安全整数均拒绝 | 符合 | Vitest | 通过 |
+| U11 | 不涉及账号 | 空标题、超长标题/描述、未知维度/类别 | 返回对应字段错误且没有 value | 符合 | Vitest | 通过 |
+| U12 | 不涉及账号 | `isPublic` 传字符串、缺省、布尔值 | 非布尔拒绝；缺省为新标注默认公开 | 符合 | Vitest | 通过 |
+| U13 | 不涉及账号 | 图标含控制字符、4 个 emoji | 清理控制字符并按 3 个字符截断 | 符合 | Vitest | 通过 |
+| U14 | 不涉及账号 | 仅更新 title，并尝试从输入传 isDemo | 保留原坐标/类别/描述/图标/公开状态；isDemo 只取数据库既有值 | 符合 | Vitest | 通过 |
+| P3-API1 | 游客 | 请求主世界瓦片清单、读取有效瓦片图片并带 If-None-Match 复取；请求非法维度/不存在瓦片 | 清单 4 张有效瓦片；原点只返回 overlay，其他坐标保留 base；PNG 正确、长缓存/ETag；条件请求 304；非法维度 400、缺失 404 | 符合 | Playwright `map.api.spec.ts` 第 1 项 | 通过 |
+| P3-API2 | 游客、user、admin、owner | 分别读取主世界标注与 user 的私有标注 | 游客 5 条公开、私有 404；user 看到自己的私有且仅该条可编辑；admin/owner 看到全部且可管理 | 符合 | Playwright 第 2 项 | 通过 |
+| P3-API3 | user（另有 guest/admin 对照） | 缺 CSRF 新建、非法字段、正常新建、普通用户改他人标注、缺/错 CSRF 改删、改为私有、删除 | 403/422/201 正确；新标注 isDemo=false；改他人公开标注 403；缺/错 CSRF 403；改为私有后游客 404、admin 200；删除后 404 | 符合 | Playwright 第 3 项，测试数据已清理 | 通过 |
+| P3-API4 | admin 创建私有、user/guest 访问、guest 未登录写入 | 读取/修改/删除他人私有标注与未登录写操作 | 普通用户与游客均 404；未登录写 401；admin 可读取/删除，测试数据已清理 | 符合 | Playwright 第 4 项 | 通过 |
+| P3-UI1 | 游客 | 打开 `/map`，切换三维度，检查瓦片/标注、搜索、类别、公开/私有筛选、光标、负数坐标跳转、中心读数、重置、缩放/放大后的视口瓦片、列表→地图和地图→列表高亮 | 主世界 4 张有效瓦片（3 base + 1 overlay）、5 条公开标注；下界 3 条；搜索/筛选同步；坐标和中心读数正确；放大后只保留 1 张视口内 overlay；高亮与弹窗正确 | 符合 | Playwright `map.ui.spec.ts` 第 1 项；本地截图 | 通过 |
+| P3-UI2 | user | 登录后检查“仅我的”和私有筛选，新增公开标注，编辑为私有并改标题/Z，再删除 | 初始可见 6 条（含自己的私有）；新增行 owner=test_user、isDemo=0、图标正确；编辑后 private=0 且私有筛选可见；删除后行消失 | 符合 | Playwright 第 2 项；测试数据已清理 | 通过 |
+
+### 10.3 视觉证据（本机，不进入 Git）
+
+- `reports/phase-3/map-light.png`
+- `reports/phase-3/map-dark.png`
+- `reports/phase-3/map-mobile.png`
+
+截图包含 TEST MODE 横幅、DEMO 地图/标注与当前站点健康读数，只保存在本机验收目录。
+
+### 10.4 Phase 3 的边界
+
+- 地图瓦片和 12 条标注都是脚本生成的 DEMO 数据（标题/说明/徽标明确标注），不代表服务器真实地形、建筑或成员信息。
+- 自动化已验证可见缩放按钮、放大后只保留视口内有效瓦片、鼠标光标坐标、键盘可用的坐标跳转与中心读数；**真实触屏双指缩放/拖动的物理设备验证尚未执行**，因此 MAP-05 保持“待测试”。
+- 覆盖层优先读取规则已验证；正式的瓦片上传/替换/删除管理台、PNG 结构/尺寸/8MB 校验、并发 ETag 冲突与层选择删除属于 Phase 6，尚未实现。
+- 本轮未部署 Cloudflare、未验证真实 D1/R2 远程资源、未接入 Minecraft 游戏服状态来源；站点健康显示的是真实 `/api/health` 站点+数据库结果，不是游戏服在线状态。
+
+## 11. 当前结论
+
+截至 Phase 3：Vitest 15/15、Playwright 22/22、Astro/客户端 TypeScript check 0 errors、Worker 构建成功。  
+Phase 1 认证 MVP、Phase 2 门户页面与 Phase 3 地图/标注系统已本地实测；Phase 4 及之后的功能、触屏设备专项、Secure 本地不可见项、Cloudflare 线上部署、真实邮件/限流与游戏服状态仍未完成或未验证。
