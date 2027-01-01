@@ -28,7 +28,7 @@ function quote(value) {
 }
 
 const now = new Date().toISOString();
-const statements = [];
+const statements = ['DELETE FROM rate_limits;'];
 for (const [email, username, role] of accounts) {
   const id = crypto.randomUUID();
   statements.push(

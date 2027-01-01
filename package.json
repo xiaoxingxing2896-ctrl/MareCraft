@@ -14,9 +14,12 @@
     "test": "vitest run",
     "test:e2e": "npm run build && npm run db:migrate:local && npm run db:seed:test && npm run db:seed:demo && playwright test",
     "db:migrate:local": "node scripts/run-with-temp.mjs wrangler d1 migrations apply DB --local",
-    "db:seed:test": "node scripts/seed-test-accounts.mjs --local",
-    "db:seed:demo": "node scripts/seed-demo.mjs --local",
-    "deploy": "npm run build && node scripts/run-with-temp.mjs wrangler deploy"
+  "db:seed:test": "node scripts/seed-test-accounts.mjs --local",
+  "db:seed:demo": "node scripts/seed-demo.mjs --local",
+  "db:cleanup:test": "node scripts/cleanup-test-accounts.mjs --local",
+  "check:production": "node scripts/check-production-env.mjs",
+  "check:production:local": "node scripts/check-production-env.mjs --local",
+  "deploy": "npm run build && node scripts/run-with-temp.mjs wrangler deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.11",

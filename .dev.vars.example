@@ -1,4 +1,10 @@
 # Copy to .dev.vars for local development. Never commit .dev.vars.
 TEST_MODE=true
-TEST_INIT_PASSWORD=McMapTest123
+TEST_INIT_PASSWORD=ReplaceMe-LocalTest-Passw0rd
 
+# Required when TEST_MODE=false. Use real values only in local .dev.vars or
+# Cloudflare Worker secrets; the example deliberately leaves them blank.
+RESEND_API_KEY=
+EMAIL_FROM=
+# Optional override for testing an email-compatible provider:
+# EMAIL_API_URL=

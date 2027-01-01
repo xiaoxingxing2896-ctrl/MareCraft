@@ -1,0 +1,285 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { hasRole } from '../../lib/auth/guards';
+import { WORLDS, isWorld, type World } from '../../lib/map-schema';
+import {
+  getTileStats,
+  listAdminTiles,
+  serializeAdminTile,
+  type AdminTileRow,
+} from '../../lib/tile-admin';
+
+const user = Astro.locals.user;
+const session = Astro.locals.session;
+if (!user || !session) {
+  return Astro.redirect(`/account/login?redirect=${encodeURIComponent(Astro.url.pathname)}`);
+}
+const allowed = hasRole(user.role, ['admin', 'owner']);
+if (!allowed) Astro.response.status = 403;
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
+
+const requestedWorld = Astro.url.searchParams.get('world');
+const world: World = isWorld(requestedWorld) ? requestedWorld : 'overworld';
+const worldMeta = WORLDS.find((entry) => entry.id === world) ?? WORLDS[0];
+const search = (Astro.url.searchParams.get('q') ?? '').trim();
+
+let tiles: AdminTileRow[] = [];
+let allWorldTiles: AdminTileRow[] = [];
+let stats: Awaited<ReturnType<typeof getTileStats>> = [];
+let loadError = false;
+if (allowed) {
+  try {
+    [tiles, allWorldTiles, stats] = await Promise.all([
+      listAdminTiles(world, search),
+      listAdminTiles(world, ''),
+      getTileStats(),
+    ]);
+  } catch (error) {
+    console.error('Tile admin page load failed', error);
+    loadError = true;
+  }
+}
+
+const counts = Object.fromEntries(
+  WORLDS.map((entry) => {
+    const rows = stats.filter((row) => row.world === entry.id);
+    const base = rows.find((row) => row.layer === 'base')?.count ?? 0;
+    const overlay = rows.find((row) => row.layer === 'overlay')?.count ?? 0;
+    return [entry.id, { total: base + overlay, base, overlay }];
+  }),
+) as Record<World, { total: number; base: number; overlay: number }>;
+const worldCount = counts[world];
+const totalTiles = WORLDS.reduce((sum, entry) => sum + counts[entry.id].total, 0);
+const overlayKeys = new Set(
+  allWorldTiles.filter((row) => row.layer === 'overlay').map((row) => `${row.x}:${row.z}`),
+);
+const tileMeta = allWorldTiles.map((row) => ({
+  layer: row.layer,
+  x: row.x,
+  z: row.z,
+  etag: row.etag,
+}));
+
+const result = Astro.url.searchParams.get('result') ?? '';
+const cleanup = Astro.url.searchParams.get('cleanup') ?? '';
+const errorCode = Astro.url.searchParams.get('error') ?? '';
+const results: Record<string, string> = {
+  created: '瓦片已新增。',
+  replaced: '瓦片已替换，页面会使用新的 ETag。',
+  deleted: '瓦片已删除。',
+};
+const errors: Record<string, string> = {
+  forbidden: '只有管理员与所有者可以管理瓦片。',
+  csrf: '操作已过期，请刷新页面后再试。',
+  invalid_input: '请提交有效的瓦片表单。',
+  invalid_world: '请选择有效的地图维度。',
+  invalid_layer: '请选择基础层或覆盖层。',
+  required: '请选择一张 1024×1024 PNG 瓦片。',
+  empty: '瓦片文件不能为空。',
+  size: '瓦片文件不能超过 8 MB。',
+  filename: '文件名必须为 x<X>_z<Z>.png（支持负数），且坐标在合法范围内。',
+  coordinates: '坐标无效，或与文件名中的 X/Z 不一致。',
+  type: '只接受结构合法、内容为 PNG 的瓦片文件。',
+  dimensions: '瓦片尺寸必须为 1024×1024。',
+  conflict_missing_etag: '该坐标已有瓦片；替换必须携带当前 ETag，请刷新页面后重新选择文件。',
+  conflict_stale: '瓦片已被其他上传更新，请刷新页面后重试。',
+  conflict_created: '该坐标已被其他上传创建，请刷新页面后重试。',
+  confirm_required: '删除需要先确认。',
+  overlay_first: '同一坐标存在覆盖层，请先删除覆盖层，再删除基础层。',
+  not_found: '瓦片不存在。',
+  storage: '瓦片存储操作失败，请稍后重试。',
+  conflict: '瓦片已被其他请求更新或删除，请刷新后重试。',
+  server_error: '操作没有成功，请稍后重试。',
+};
+const notice = results[result] ?? '';
+const error = errors[errorCode] ?? '';
+---
+
+<BaseLayout title="瓦片管理" description="MareCraft 地图瓦片管理（仅管理员与所有者）。" noindex>
+  <section class="page-shell admin-shell tile-admin-shell">
+    <div class="container">
+      <header class="wiki-home-heading">
+        <div>
+          <p class="eyebrow">ADMIN / MAP TILES</p>
+          <h1>瓦片管理</h1>
+          <p class="page-lead">按维度查看与维护 1024×1024 PNG 瓦片。覆盖层与基础层分开存储；同一坐标有覆盖层时，必须先去覆盖层再删基础层。</p>
+        </div>
+        <a class="btn btn-ghost" href="/account">返回账户中心</a>
+      </header>
+
+      {!allowed ? (
+        <div class="empty-panel">
+          <span class="status-pill">403 · 没有权限</span>
+          <h1>瓦片管理仅对管理员与所有者开放</h1>
+          <p>当前账号没有查看或修改地图瓦片的权限。<a class="text-link" href="/map">返回地图</a></p>
+        </div>
+      ) : (
+        <>
+          {notice && (
+            <p class="form-notice" role="status">
+              {notice}
+              {cleanup === 'failed' && ' 旧瓦片的 R2 对象清理失败，已记录日志；当前数据库记录已指向新对象。'}
+            </p>
+          )}
+          {error && <p class="form-error" role="alert">{error}</p>}
+          {loadError && <p class="form-error" role="alert">瓦片列表读取失败，请稍后刷新重试。</p>}
+
+          <nav class="tile-world-tabs" aria-label="地图维度">
+            {WORLDS.map((entry) => (
+              <a
+                class={`tile-world-tab${entry.id === world ? ' is-active' : ''}`}
+                href={`/admin/tiles?world=${entry.id}${search ? `&q=${encodeURIComponent(search)}` : ''}`}
+                aria-current={entry.id === world ? 'page' : undefined}
+              >
+                <span>{entry.label}</span>
+                <strong>{counts[entry.id].total}</strong>
+              </a>
+            ))}
+          </nav>
+
+          <section class="tile-stats" aria-label="瓦片统计">
+            <div><span>当前维度</span><strong>{worldMeta.label}</strong></div>
+            <div><span>瓦片总数</span><strong>{worldCount.total}</strong></div>
+            <div><span>基础层</span><strong>{worldCount.base}</strong></div>
+            <div><span>覆盖层</span><strong>{worldCount.overlay}</strong></div>
+            <div><span>全部维度</span><strong>{totalTiles}</strong></div>
+          </section>
+
+          <section class="card tile-upload-card" aria-label="上传瓦片">
+            <div class="tile-section-head">
+              <div>
+                <p class="card-kicker">UPLOAD / {worldMeta.short}</p>
+                <h2>上传瓦片</h2>
+              </div>
+              <p class="field-help">PNG、1024×1024、≤8 MB；文件名需为 <code>x&lt;X&gt;_z&lt;Z&gt;.png</code>，支持负数坐标。</p>
+            </div>
+            <form
+              id="tile-upload-form"
+              class="tile-upload-form"
+              method="post"
+              action={`/api/admin/tiles?world=${world}`}
+              enctype="multipart/form-data"
+              data-tile-upload-form
+              data-tiles={JSON.stringify(tileMeta)}
+              data-world={world}
+            >
+              <input type="hidden" name="csrfToken" value={session.csrfToken} />
+              <input type="hidden" name="world" value={world} />
+              <input type="hidden" name="expectedEtag" value="" data-tile-expected-etag />
+              <div class="field">
+                <label for="tile-layer">层级</label>
+                <select id="tile-layer" name="layer" required data-tile-layer>
+                  <option value="base">基础层 · base</option>
+                  <option value="overlay">覆盖层 · overlay（同坐标优先显示）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tile-file">瓦片文件</label>
+                <input id="tile-file" name="tile" type="file" accept="image/png" required data-tile-file />
+                <input id="tile-x" name="x" type="hidden" value="" data-tile-x />
+                <input id="tile-z" name="z" type="hidden" value="" data-tile-z />
+                <p class="field-help">坐标会从文件名解析，并在本地预览后与服务端再次校验。</p>
+              </div>
+              <div class="tile-preview" hidden data-tile-preview>
+                <img src="" alt="待上传瓦片的本地预览" width="160" height="160" data-tile-preview-image />
+                <dl class="tile-preview-facts">
+                  <div><dt>文件名</dt><dd data-tile-preview-name>—</dd></div>
+                  <div><dt>坐标</dt><dd data-tile-preview-coords>—</dd></div>
+                  <div><dt>尺寸</dt><dd data-tile-preview-dimensions>—</dd></div>
+                  <div><dt>操作</dt><dd data-tile-preview-action>—</dd></div>
+                </dl>
+              </div>
+              <p class="form-error tile-local-error" role="alert" hidden data-tile-local-error></p>
+              <p class="form-notice tile-local-notice" role="status" hidden data-tile-local-notice></p>
+              <button class="btn btn-primary" type="submit" data-tile-submit>上传瓦片</button>
+            </form>
+          </section>
+
+          <section class="admin-panel tile-list-panel" aria-label="当前维度瓦片">
+            <div class="admin-panel-head tile-list-head">
+              <div>
+                <h2>{worldMeta.label} · 瓦片列表</h2>
+                <p>本维度共 {worldCount.total} 条记录，当前筛选显示 {tiles.length} 条。</p>
+              </div>
+              <form method="get" action="/admin/tiles" class="tile-search-form">
+                <input type="hidden" name="world" value={world} />
+                <label class="sr-only" for="tile-search">按坐标或文件名搜索</label>
+                <input id="tile-search" name="q" type="search" value={search} placeholder="搜索 x0_z0、文件名或坐标" />
+                <button class="btn btn-ghost btn-small" type="submit">搜索</button>
+                {search && <a class="btn btn-ghost btn-small" href={`/admin/tiles?world=${world}`}>清除</a>}
+              </form>
+            </div>
+
+            {tiles.length === 0 ? (
+              <div class="empty-panel tile-empty">
+                <span class="status-pill">{search ? '没有匹配' : '暂无瓦片'}</span>
+                <p>{search ? `没有找到与“${search}”匹配的瓦片。` : '当前维度还没有瓦片，可以通过上方表单上传第一张。'}</p>
+              </div>
+            ) : (
+              <div class="admin-table-wrap">
+                <table class="admin-table tile-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">预览</th>
+                      <th scope="col">坐标 / 文件名</th>
+                      <th scope="col">层级</th>
+                      <th scope="col">ETag</th>
+                      <th scope="col">更新时间</th>
+                      <th scope="col">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {tiles.map((row) => {
+                      const view = serializeAdminTile(row);
+                      const overlayExists = row.layer === 'base' && overlayKeys.has(`${row.x}:${row.z}`);
+                      const filename = row.object_key.split('/').pop() ?? row.object_key;
+                      return (
+                        <tr data-tile-id={row.id} data-tile-layer-value={row.layer}>
+                          <td>
+                            <img class="tile-thumb" src={view.url} alt={`${row.x}, ${row.z} ${row.layer === 'overlay' ? '覆盖层' : '基础层'}瓦片`} width="64" height="64" loading="lazy" />
+                          </td>
+                          <td>
+                            <strong class="mono">x{row.x}_z{row.z}.png</strong>
+                            <span class="admin-cell-note">{filename}</span>
+                            {row.is_demo === 1 && <span class="admin-badge">DEMO</span>}
+                          </td>
+                          <td>
+                            <span class={`tile-layer-pill tile-layer-${row.layer}`}>
+                              {row.layer === 'overlay' ? '覆盖层' : '基础层'}
+                            </span>
+                          </td>
+                          <td><code class="tile-etag" title={row.etag}>{row.etag.slice(0, 12)}…</code></td>
+                          <td>{row.updated_at.slice(0, 16).replace('T', ' ')} UTC</td>
+                          <td>
+                            <form
+                              method="post"
+                              action={`/api/admin/tiles/${row.id}`}
+                              class="tile-delete-form"
+                              data-tile-delete-form
+                              data-tile-delete-label={`x${row.x}_z${row.z}.png · ${row.layer === 'overlay' ? '覆盖层' : '基础层'}`}
+                            >
+                              <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                              <input type="hidden" name="confirm" value="" data-tile-delete-confirm />
+                              <button class="btn btn-ghost btn-small tile-delete-button" type="submit" disabled={overlayExists}>
+                                删除
+                              </button>
+                              {overlayExists && <span class="admin-cell-note">先删覆盖层</span>}
+                            </form>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../scripts/tile-admin';
+</script>

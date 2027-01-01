@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 export const baseURL = process.env.TEST_BASE_URL ?? 'http://127.0.0.1:4321';
 export const testPassword = 'McMapTest123';
+let sessionCounter = 0;
 
 export async function login(context: APIRequestContext, email: string): Promise<string> {
   const response = await context.post('/api/auth/login', {
@@ -14,7 +15,14 @@ export async function login(context: APIRequestContext, email: string): Promise<
 }
 
 export async function newSession(email: string) {
-  const context = await playwrightRequest.newContext({ baseURL });
+  sessionCounter += 1;
+  const context = await playwrightRequest.newContext({
+    baseURL,
+    extraHTTPHeaders: {
+      accept: 'application/json',
+      'cf-connecting-ip': `e2e-${process.pid}-${Date.now()}-${sessionCounter}`,
+    },
+  });
   const csrfToken = await login(context, email);
   return { context, csrfToken };
 }
@@ -41,4 +49,3 @@ export function multiFileForm(
   }
   return form;
 }
-

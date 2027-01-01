@@ -1,13 +1,13 @@
 # MareCraft 测试报告
 
-> 本文件按阶段追加实际测试结果。Phase 1–5 记录见下；Phase 6–7 完成后继续补充，最终报告在 Phase 8 收口。  
+> 本文件按阶段追加实际测试结果。Phase 1–6 记录见下；Phase 7 完成后继续补充，最终报告在 Phase 8 收口。  
 > 测试日期：2027-01-01（Asia/Shanghai）  
 > 环境：Windows、Node.js v26.14.0、npm 11.21.3、Astro 7.4.4、`@astrojs/cloudflare` 14.4.11、Wrangler 4.177.0、Playwright 1.66.1、Microsoft Edge（`channel: msedge`）  
 > 应用：本地 Cloudflare Worker 预览（`astro preview`）+ 本地 D1；`TEST_MODE=true`。
 
 ## 1. 测试范围与边界
 
-- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面、Phase 3 地图/标注、Phase 4 社区/图片/交通与 Phase 5 Wiki/CMS，不包含 Phase 6 尚未实现的账户收口与瓦片管理台。
+- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面、Phase 3 地图/标注、Phase 4 社区/图片/交通、Phase 5 Wiki/CMS 与 Phase 6 账户/角色/瓦片管理；真实邮件投递、生产远程预检与 Cloudflare 线上站点仍未验证（D-07 B）。
 - 测试账号：`owner@test.local`（owner）、`admin@test.local`（admin）、`user@test.local`（user）；测试密码由 `TEST_INIT_PASSWORD` 提供，本次采用文档默认值 `McMapTest123`。
 - 测试数据库：`.wrangler/state` 中的本地 D1；通过 `wrangler d1 migrations apply DB --local` 建表，通过种子脚本写入账号。
 - 测试站点只在本地 HTTP 启动，未部署到 Cloudflare；**本报告不包含线上部署、真实邮件或 HTTPS/Secure Cookie 的实际验证**。
@@ -296,7 +296,61 @@ Phase 1 的**基础设施与认证 MVP 已完成本地实际测试**：Vitest 6/
 - `reports/phase-5/wiki-facilities.png`
 - `reports/phase-5/wiki-edit.png`
 
-## 14. 当前结论
+## 14. Phase 6（账户、角色与瓦片管理）
 
-截至 Phase 5：Vitest 34/34、Playwright 40/40、Astro/客户端 TypeScript check 0 errors、Worker 构建成功。  
-Phase 1 认证 MVP、Phase 2 门户页面、Phase 3 地图/标注、Phase 4 社区/图片/交通与 Phase 5 Wiki/CMS 已本地实测；Phase 6 账户收口与瓦片管理、Phase 7 全量验收、Phase 8 最终文档、触屏设备专项、R2 故障注入、Secure Cookie HTTPS、Cloudflare 线上部署、真实邮件/限流与游戏服状态仍未完成或未验证。
+测试日期：2027-01-01。新增范围：邮箱验证与重发、忘记/重置密码、账户中心、修改用户名/密码、当前密码校验、其他会话撤销、登录/注册/验证/找回/重置限流；用户列表与角色调整、D-06 A 边界、即时生效与条件更新；`/admin/tiles` 维度统计/搜索/本地预览/上传/替换/删除确认；1024 PNG 与坐标校验、8MB 限制、ETag 并发保护、覆盖层优先与 R2 隔离；测试账号清理和生产预检脚本。
+
+### 14.1 执行结果
+
+| 命令/操作 | 结果 |
+|---|---|
+| `npm run check` | 137 个文件，0 errors、0 warnings、0 hints |
+| `npm test` | 10 个测试文件，45/45 通过；新增角色规则 4、瓦片校验 3、邮件配置 4，共 11 项单元测试 |
+| `npm run build` | 成功；Worker 与客户端瓦片管理脚本均构建 |
+| `npm run test:e2e` | 60/60 通过，5.1m；含 Phase 6 新增 20 项 API/UI 测试与 Phase 1–5 回归 |
+| `npm run db:cleanup:test` | 本地清理后 `@test.local` 账号 0、DEMO 标注 0；随后 `db:seed:test && db:seed:demo` 恢复 3 个账号、12 条标注、15 张瓦片 |
+| `npm run check:production:local` | 通过；确认 `.dev.vars` 忽略、示例配置无真实值、密钥模式扫描无命中 |
+| `npm run check:production` | 严格模式因 D1 仍为本地占位 `database_id` 失败（预期）；远程生产部署按 D-07 B 后置 |
+
+### 14.2 新增测试与证据
+
+文件：`tests/unit/roles.test.ts`、`tests/unit/tile-validation.test.ts`、`tests/unit/email.test.ts`、`tests/e2e/account.api.spec.ts`、`tests/e2e/account.ui.spec.ts`、`tests/e2e/admin-users.api.spec.ts`、`tests/e2e/admin-users.ui.spec.ts`、`tests/e2e/admin-tiles.api.spec.ts`、`tests/e2e/admin-tiles.ui.spec.ts`。
+
+| # | 账号/角色 | 步骤 | 预期 | 实际 | 结论 |
+|---|---|---|---|---|---|
+| U34–U37 | 不涉及账号 | 角色规则纯函数：自己、owner/另一个 owner、最后 owner、admin 管理 user/admin/owner、普通用户 | 规则与 D-06 A 一致 | 符合 | 通过 |
+| U38–U40 | 不涉及账号 | 瓦片文件名正负坐标/非法名；真实 1024 PNG；空/8MB+/512/伪造/损坏文件 | 合法通过，非法给出明确 code | 符合 | 通过 |
+| U41–U44 | 不涉及账号 | 邮件未配置、TEST_MODE 跳过、Resend 请求形状、provider 500/网络异常 | 未配置明确失败；TEST_MODE 不发信；Resend 字段正确；失败不伪装成功 | 符合（fetch mock） | 通过 |
+| P6-API1 | 新注册账号、owner | 注册后未验证 403；错误码 5 次；验证码耗尽；重发；重新验证后登录 | 验证码 5 次失败上限、重发后旧码/耗尽码失效、一次性消费、登录成功 | 符合 | 通过 |
+| P6-API2 | 新注册账号、多会话 | 忘记密码、重置、旧密码/旧会话、重置码复用；修改用户名（验证当前密码）与改名后帖子归属；修改密码撤销其他会话 | 重置后旧密码与全部会话失效；改名后用户 id/帖子 authorId 不变；其他会话 401；当前会话保留 | 符合 | 通过 |
+| P6-API3 | 多个独立 IP/未知邮箱 | 登录 20 次后 429；注册、验证、重置尝试限流；验证码请求/找回限流；未知邮箱通用响应 | 429 `rate_limited`；未知邮箱返回通用成功且不含 testCode | 符合 | 通过 |
+| P6-API4 | guest、user、admin、owner | 用户列表；owner 自改 403；CSRF/非法角色/404；admin 改 owner/admin、授予 owner；admin 提升 user 后失去管理该目标；owner 升降另一个 owner | 服务端 401/403/422/404；角色变更即时生效；条件更新保留 owner；测试清理恢复种子角色 | 符合 | 通过 |
+| P6-API5 | guest、user、admin、owner | 瓦片 GET/POST/DELETE；非法名/尺寸/内容/坐标/层级/世界；替换 ETag；覆盖层优先；删除顺序；同内容重传 | 4xx 错误明确；ETag 过期/缺失 409；覆盖层替换地图清单；基础层删除 409；同内容重传仍生成新版本 | 符合；首轮暴露 ABA 后已修复 | 通过 |
+| P6-API6 | admin、owner | 同坐标并发创建；同 ETag 并发替换；地图清单和媒体读取 | 仅一个成功，另一个 409；仅一条记录；ETag/304 与覆盖层读取正确 | 符合 | 通过 |
+| P6-UI1 | 新注册账号 | 注册→未验证登录 403→验证码→登录；修改用户名/密码；退出后用新密码登录 | 页面提示、跳转、Cookie 会话与数据变更一致 | 符合 | 通过 |
+| P6-UI2 | 新注册账号 | 忘记密码页发送测试码、重置页设置新密码、登录 | TEST_MODE 显示 `000000`；重置成功并登录 | 符合 | 通过 |
+| P6-UI3 | owner | 账户中心管理入口 | 用户/瓦片/Wiki/交通四个入口可见 | 符合 | 通过 |
+| P6-UI4 | guest、user、owner | 用户管理 noindex/403/列表；owner 不能改自己；UI 提升/降回普通用户 | meta 与 X-Robots-Tag 为 noindex；角色变更即时显示；最终恢复 | 符合 | 通过 |
+| P6-UI5 | guest、user、owner | 瓦片管理 403/noindex；本地文件名与 512 尺寸错误；预览、上传、搜索、替换、覆盖层、删除取消/确认 | 本地错误与按钮禁用；新增/替换反馈；搜索命中；覆盖层时基础层删除禁用；确认后删除成功 | 符合 | 通过 |
+
+### 14.3 安全、并发与边界证据
+
+- **验证码**：6 位、10 分钟有效、最多 5 次失败、条件 UPDATE 一次性消费；重发先删除未消费旧码。TEST_MODE 固定 `000000` 且不真实发信；生产模式使用 Resend 兼容 API，缺少 `RESEND_API_KEY`/`EMAIL_FROM` 返回明确 503，不伪装成功。真实外部投递未执行（unit 只验证请求形状与失败路径）。
+- **会话**：密码修改保留当前会话并删除同一用户的其他会话；重置密码删除该用户全部会话；登录时删除当前已存在会话后创建新会话。测试覆盖前两项及会话跨请求失效；登录会话固定防护保留为 AUTH-19“待测试”。
+- **限流（本地 D1，固定窗口，原子 UPSERT）**：登录每邮箱+IP 20 次/15 分钟、IP 300 次/15 分钟；注册每 IP 20 次/小时；验证码请求每邮箱+IP 5 次/15 分钟、IP 30 次/15 分钟；验证尝试每邮箱+IP 10 次/15 分钟、IP 60 次/15 分钟；找回每邮箱+IP 5 次/15 分钟、IP 30 次/15 分钟；重置每邮箱+IP 10 次/15 分钟、IP 60 次/15 分钟；账户修改每用户+IP 20 次/15 分钟。E2E 已验证登录、注册、验证码请求/尝试、找回与重置的 429，以及未知邮箱通用响应。
+- **角色保护**：`canChangeUserRole` 先拒绝自己、admin 管理 admin/owner、admin 授予 owner；角色 UPDATE 带 actor 当前角色、target 原角色和最后 owner 条件，冲突返回 409 或 403。目标用户的已有会话在下一次请求即读取新角色。
+- **瓦片**：只接受真实 PNG（签名、块 CRC、IHDR/IDAT/IEND）、1024×1024、≤8MB；坐标从 `x<X>_z<Z>.png` 解析并校验范围，表单坐标若提供必须一致。每次上传生成独立 R2 key 与修订 ETag，替换必须携带旧 ETag；条件 UPDATE 失败时删除新对象并 409。全量回归首轮发现“上传相同字节导致 ETag 不变、并发替换双双成功”的 ABA 问题，改为“上传 id + 内容哈希”的修订 ETag 后，同内容重传与并发替换测试均通过。
+- **覆盖层与删除**：基础层与覆盖层独立存储，地图清单同坐标优先 overlay；删除基础层前服务端检查 overlay 并拒绝，UI 同时禁用基础层删除按钮。HTML 删除必须在确认对话框后提交 `confirm=1`；API DELETE 以明确请求为确认语义。
+- **R2 与缓存**：上传对象位于 `tiles/uploads/{world}/{layer}/`，与帖子、Wiki 前缀隔离；媒体响应 `image/png`、一年 immutable 缓存、ETag/304；替换后旧对象删除失败会记录日志但不阻塞新对象生效。未做 R2 故障注入。
+- **清理与预检**：`check:production:local` 确认 `.dev.vars` 被忽略、工作树无已跟踪凭据、`.dev.vars.example` 仅占位值、`wrangler.jsonc` 不含 TEST_MODE/测试账号/邮箱 key；严格模式要求真实 D1 id。清理脚本会删除全部 `@test.local` 账号及其级联内容，并清空限流表；远程执行需要 `--remote --confirm-remote`，本次未执行。
+
+### 14.4 视觉证据（本机，不进入 Git）
+
+- `reports/phase-6/account.png`
+- `reports/phase-6/admin-users.png`
+- `reports/phase-6/admin-tiles.png`
+
+## 15. 当前结论
+
+截至 Phase 6：Vitest 45/45、Playwright 60/60、Astro/客户端 TypeScript check 0 errors、Worker 构建成功。  
+Phase 1–6 本地功能与测试已完成；Phase 7 全量验收、Phase 8 最终文档、触屏设备专项、R2 故障注入、Secure Cookie HTTPS、Cloudflare 线上部署、真实 Resend 投递与游戏服状态仍未完成或未验证。AUTH-03/09/14/19、DEPLOY-06、MAP-05 保持“待测试”，DEPLOY-05 受阻；状态口径见 `IMPLEMENTATION_STATUS.md`。

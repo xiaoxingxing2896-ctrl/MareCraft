@@ -89,6 +89,19 @@ export async function deleteSession(db: D1Database, tokenHash: string): Promise<
   await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(tokenHash).run();
 }
 
+export async function deleteOtherSessions(
+  db: D1Database,
+  userId: string,
+  keepTokenHash: string,
+): Promise<void> {
+  await db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?').bind(userId, keepTokenHash).run();
+}
+
+export async function deleteAllSessions(db: D1Database, userId: string): Promise<void> {
+  await db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId).run();
+}
+
+
 export function sessionCookieOptions(secure: boolean) {
   return {
     httpOnly: true,
@@ -102,4 +115,3 @@ export function sessionCookieOptions(secure: boolean) {
 export function isSecureRequest(url: URL): boolean {
   return url.protocol === 'https:';
 }
-

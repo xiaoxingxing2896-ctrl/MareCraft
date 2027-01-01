@@ -19,6 +19,7 @@ import {
   safeNextPath,
   stringField,
 } from '../../../lib/http';
+import { consumeRateLimit, requestIp } from '../../../lib/rate-limit';
 
 export const POST: APIRoute = async (context) => {
   const contentType = context.request.headers.get('content-type') ?? '';
@@ -27,9 +28,25 @@ export const POST: APIRoute = async (context) => {
   const email = normalizeEmail(stringField(fields, 'email'));
   const password = stringField(fields, 'password');
   const next = safeNextPath(stringField(fields, 'redirect'), '/account');
+  const ip = requestIp(context.request);
+  const ipLimit = await consumeRateLimit(`login-ip:${ip}`, 300, 900);
+  const emailLimit = await consumeRateLimit(`login:${email}:${ip}`, 20, 900);
+  if (!ipLimit.allowed || !emailLimit.allowed) {
+    if (html) return context.redirect('/account/login?error=rate_limited', 303);
+    return errorResponse(429, 'rate_limited', errorMessage('rate_limited'));
+  }
 
   const fail = (status: number, code: 'invalid_credentials' | 'email_not_verified' | 'invalid_input' | 'server_error') => {
-    if (html) return context.redirect(`/account/login?error=${encodeURIComponent(code)}`, 303);
+    if (html) {
+      const emailParam =
+        code === 'email_not_verified' && email
+          ? `&email=${encodeURIComponent(email)}`
+          : '';
+      return context.redirect(
+        `/account/login?error=${encodeURIComponent(code)}${emailParam}`,
+        303,
+      );
+    }
     return errorResponse(status, code, errorMessage(code));
   };
 
@@ -76,4 +93,3 @@ export const POST: APIRoute = async (context) => {
     return fail(500, 'server_error');
   }
 };
-

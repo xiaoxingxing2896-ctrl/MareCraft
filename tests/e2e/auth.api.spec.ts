@@ -85,7 +85,13 @@ test.describe('Phase 1 authentication API', () => {
     const createdBody = await created.json();
     expect(createdBody.user.email).toBe(email);
     expect(createdBody.user.role).toBe('user');
-    expect(createdBody.user.emailVerified).toBe(true);
+    expect(createdBody.user.emailVerified).toBe(false);
+    expect(createdBody.verification).toMatchObject({
+      required: true,
+      expiresInSeconds: 600,
+      testMode: true,
+      testCode: '000000',
+    });
 
     const duplicate = await request.post('/api/auth/register', {
       headers: { accept: 'application/json' },
@@ -93,6 +99,27 @@ test.describe('Phase 1 authentication API', () => {
     });
     expect(duplicate.status()).toBe(409);
     expect((await duplicate.json()).error.code).toBe('email_taken');
+
+    const blockedLogin = await request.post('/api/auth/login', {
+      headers: { accept: 'application/json' },
+      data: { email, password: 'StrongPass1' },
+    });
+    expect(blockedLogin.status()).toBe(403);
+    expect((await blockedLogin.json()).error.code).toBe('email_not_verified');
+
+    const wrongCode = await request.post('/api/auth/verify-email', {
+      headers: { accept: 'application/json' },
+      data: { email, code: '111111' },
+    });
+    expect(wrongCode.status()).toBe(422);
+    expect((await wrongCode.json()).error.code).toBe('invalid_input');
+
+    const verified = await request.post('/api/auth/verify-email', {
+      headers: { accept: 'application/json' },
+      data: { email, code: createdBody.verification.testCode },
+    });
+    expect(verified.status()).toBe(200);
+    expect((await verified.json()).verified).toBe(true);
 
     const loggedIn = await request.post('/api/auth/login', {
       headers: { accept: 'application/json' },

@@ -1,10 +1,34 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { roleLabels } from '../../data/site';
+import { hasRole } from '../../lib/auth/guards';
 
 const user = Astro.locals.user;
 const session = Astro.locals.session;
 if (!user || !session) return Astro.redirect('/account/login?redirect=/account');
+
+const updated = Astro.url.searchParams.get('updated') ?? '';
+const verification = Astro.url.searchParams.get('verification') ?? '';
+const errorCode = Astro.url.searchParams.get('error') ?? '';
+const notices: Record<string, string> = {
+  username: '用户名已更新，既有内容的归属保持不变。',
+  password: '密码已更新，其他设备上的登录会话已撤销。',
+};
+const verificationNotices: Record<string, string> = {
+  sent: '如果该邮箱尚未验证，新的验证码已经发出。',
+};
+const errors: Record<string, string> = {
+  current_password: '当前密码不正确。',
+  invalid_input: '输入不符合要求：用户名需为 3–24 位，密码至少 8 位且同时包含大小写字母和数字。',
+  username_taken: '这个用户名已经被使用。',
+  password_same: '新密码不能与当前密码相同。',
+  csrf: '操作已过期，请刷新页面后再试。',
+  rate_limited: '操作过于频繁，请稍后再试。',
+  server_error: '操作没有成功，请稍后重试。',
+};
+const notice = notices[updated] ?? verificationNotices[verification] ?? '';
+const error = errors[errorCode] ?? '';
+const manager = hasRole(user.role, ['admin', 'owner']);
 ---
 
 <BaseLayout title="账户中心">
@@ -13,8 +37,11 @@ if (!user || !session) return Astro.redirect('/account/login?redirect=/account')
       <div class="page-heading">
         <p class="eyebrow">ACCOUNT / IDENTITY</p>
         <h1>账户中心</h1>
-        <p class="page-lead">当前登录身份与权限。完整的资料修改、邮箱验证和密码流程将在 Phase 6 补齐。</p>
+        <p class="page-lead">管理邮箱验证、显示用户名、密码与当前会话。角色由管理员在用户管理台调整。</p>
       </div>
+
+      {notice && <p class="form-notice" role="status">{notice}</p>}
+      {error && <p class="form-error" role="alert">{error}</p>}
 
       <div class="account-grid">
         <div class="card account-card">
@@ -26,15 +53,28 @@ if (!user || !session) return Astro.redirect('/account/login?redirect=/account')
             <div><dt>邮箱状态</dt><dd>{user.emailVerified ? '已验证' : '未验证'}</dd></div>
             <div><dt>用户 ID</dt><dd class="mono">{user.id}</dd></div>
           </dl>
+          {!user.emailVerified && (
+            <div class="account-verify">
+              <p>邮箱尚未验证。请先完成验证，再使用登录。</p>
+              <div class="account-verify-actions">
+                <a class="btn btn-primary btn-small" href={`/account/verify-email?email=${encodeURIComponent(user.email)}`}>去验证邮箱</a>
+                <form method="post" action="/api/auth/verify-email/request">
+                  <input type="hidden" name="email" value={user.email} />
+                  <input type="hidden" name="returnTo" value="account" />
+                  <button class="btn btn-ghost btn-small" type="submit">重发验证码</button>
+                </form>
+              </div>
+            </div>
+          )}
         </div>
+
         <div class="card account-card account-side">
-          <p class="card-kicker">PHASE 1</p>
-          <h2>认证基础已就位</h2>
+          <p class="card-kicker">SESSION</p>
+          <h2>当前会话</h2>
           <ul class="check-list">
-            <li>D1 用户与会话</li>
-            <li>PBKDF2-SHA-512 密码哈希</li>
-            <li>HttpOnly 会话 Cookie</li>
-            <li>服务端实时角色读取</li>
+            <li>服务端会话与实时角色读取</li>
+            <li>HttpOnly、SameSite=Lax Cookie</li>
+            <li>修改密码会撤销其他设备会话</li>
           </ul>
           <form method="post" action="/api/auth/logout">
             <input type="hidden" name="csrfToken" value={session.csrfToken} />
@@ -43,9 +83,68 @@ if (!user || !session) return Astro.redirect('/account/login?redirect=/account')
         </div>
       </div>
 
-      <p class="account-note">
-        下一步：Phase 2 首页与服务器介绍；认证完整流程、用户管理台与瓦片管理台在 Phase 6 收口。
-      </p>
+      <section class="account-settings" aria-label="账户设置">
+        <article class="card account-setting-card">
+          <p class="card-kicker">DISPLAY NAME</p>
+          <h2>修改用户名</h2>
+          <p class="field-help">需要验证当前密码。帖子、标注等归属绑定到用户 ID，不会因改名丢失。</p>
+          <form method="post" action="/api/auth/change-username" class="account-form">
+            <input type="hidden" name="csrfToken" value={session.csrfToken} />
+            <div class="field">
+              <label for="account-username">新用户名</label>
+              <input id="account-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="24" value={user.username} />
+            </div>
+            <div class="field">
+              <label for="username-current-password">当前密码</label>
+              <input id="username-current-password" name="currentPassword" type="password" autocomplete="current-password" required />
+            </div>
+            <button class="btn btn-primary" type="submit">保存用户名</button>
+          </form>
+        </article>
+
+        <article class="card account-setting-card">
+          <p class="card-kicker">PASSWORD</p>
+          <h2>修改密码</h2>
+          <p class="field-help">需要验证当前密码。新密码至少 8 位，并同时包含大写字母、小写字母和数字。</p>
+          <form method="post" action="/api/auth/change-password" class="account-form">
+            <input type="hidden" name="csrfToken" value={session.csrfToken} />
+            <div class="field">
+              <label for="password-current-password">当前密码</label>
+              <input id="password-current-password" name="currentPassword" type="password" autocomplete="current-password" required />
+            </div>
+            <div class="field">
+              <label for="account-new-password">新密码</label>
+              <input id="account-new-password" name="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" />
+            </div>
+            <button class="btn btn-primary" type="submit">更新密码</button>
+          </form>
+        </article>
+      </section>
+
+      {manager && (
+        <section class="account-admin-links" aria-label="管理入口">
+          <p class="card-kicker">ADMIN SHORTCUTS</p>
+          <h2>管理入口</h2>
+          <div class="account-admin-grid">
+            <a class="card account-admin-link" href="/admin/users">
+              <strong>用户管理</strong>
+              <span>查看用户并按权限调整角色</span>
+            </a>
+            <a class="card account-admin-link" href="/admin/tiles">
+              <strong>瓦片管理</strong>
+              <span>上传、替换与删除地图 PNG 瓦片</span>
+            </a>
+            <a class="card account-admin-link" href="/wiki/edit">
+              <strong>Wiki 编辑</strong>
+              <span>维护栏目、页面与配图</span>
+            </a>
+            <a class="card account-admin-link" href="/transit?edit=1">
+              <strong>交通维护</strong>
+              <span>编辑并导出地狱交通线路图</span>
+            </a>
+          </div>
+        </section>
+      )}
     </div>
   </section>
 </BaseLayout>

@@ -206,3 +206,12 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 - [x] 严格 Markdown：禁用原始 HTML，危险协议与协议相对链接拒绝，图片仅允许 `/media/wiki/`，正文 h1 降级为 h2，外部链接加 `rel`。
 - [x] CMS 仅 admin/owner、noindex；页面/栏目/导航 CRUD、安全预览、版本冲突 409；Wiki 配图 PNG/JPEG/WebP/GIF≤4MB，R2 `wiki/` 前缀；设施与栏目引用保护。
 - [x] 机制：`npm run check`（106 文件，0 errors/warnings/hints）；Vitest 34/34；Playwright 40/40（2027-01-01 本地通过）；旧站真实 Wiki 导入、R2 故障注入与完整无障碍审计待补。
+
+## 15. Phase 6 实现检查
+
+- [x] 邮箱验证、忘记/重置密码页面沿用登录/注册的双栏 auth shell；测试模式固定验证码、错误与成功提示均用文字说明，不只靠颜色。
+- [x] 账户中心保留身份摘要与会话卡片，补充用户名/密码表单、邮箱验证重发入口与 admin/owner 四个管理快捷入口；表单有标签、当前密码提示与 CSRF 隐藏字段。
+- [x] 用户管理使用响应式表格、角色徽标与禁用自己角色控件；guest/user 得到 403 面板，admin/owner 页面 meta 与响应头均为 noindex。
+- [x] 瓦片管理使用维度页签、统计卡、上传卡、本地预览与响应式表格；基础/覆盖层用文字徽标，不可删除的基础层显示“先删覆盖层”。
+- [x] 新增样式只扩展 Phase 1–5 令牌（`--brand`、`--line`、`--surface`、`--bg`、`--muted` 等），未引入新字体、图标库、第三方组件或全局前端框架。
+- [x] 机制：`npm run check`（137 文件，0 errors/warnings/hints）；Vitest 45/45；Playwright 60/60（2027-01-01 本地通过）；新增页面已截取 light 模式截图，暗色/移动端全量视觉与无障碍审计留 Phase 7。

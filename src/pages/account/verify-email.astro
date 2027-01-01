@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { isTestMode } from '../../lib/env';
+
+if (Astro.locals.user) return Astro.redirect('/account');
+const email = Astro.url.searchParams.get('email') ?? '';
+const sent = Astro.url.searchParams.get('sent') === '1';
+const errorCode = Astro.url.searchParams.get('error') ?? '';
+const testMode = isTestMode();
+const errors: Record<string, string> = {
+  invalid_input: '请输入有效邮箱和 6 位验证码。',
+  invalid_code: '验证码无效或已过期，请重新获取。',
+  rate_limited: '操作过于频繁，请稍后再试。',
+  email_unavailable: '邮件服务暂时不可用，请稍后再试或联系管理员。',
+  server_error: '操作没有成功，请稍后重试。',
+};
+const error = errors[errorCode] ?? '';
+---
+
+<BaseLayout title="验证邮箱">
+  <section class="auth-shell">
+    <div class="auth-intro">
+      <p class="eyebrow">CONFIRM YOUR EMAIL</p>
+      <h1>先确认这份归属。</h1>
+      <p class="page-lead">邮箱验证通过后才能登录。验证码 10 分钟内有效，只能使用一次，连续输错 5 次后需要重新获取。</p>
+      <div class="auth-rule" aria-hidden="true"></div>
+      <p class="auth-aside">已经验证？<a class="text-link" href="/account/login">去登录</a></p>
+    </div>
+
+    <div class="auth-card">
+      {sent && (
+        <p class="form-notice" role="status">
+          如果这个邮箱已注册且尚未验证，新的验证码已经发出。请检查收件箱和垃圾邮件。
+        </p>
+      )}
+      {error && <p class="form-error" role="alert">{error}</p>}
+      <form method="post" action="/api/auth/verify-email" class="auth-form" id="verify-email-form">
+        <div class="field">
+          <label for="verify-email">邮箱</label>
+          <input id="verify-email" name="email" type="email" autocomplete="email" required value={email} placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="verify-code">验证码</label>
+          <input id="verify-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="\d{6}" maxlength="6" placeholder="6 位数字" />
+          <p class="field-help">验证码只用于当前账号的邮箱验证。</p>
+        </div>
+        <button class="btn btn-primary btn-wide" type="submit">验证邮箱</button>
+      </form>
+
+      <form method="post" action="/api/auth/verify-email/request" class="auth-form auth-form-secondary" id="resend-email-form">
+        <h2 class="auth-form-title">没收到验证码？</h2>
+        <div class="field">
+          <label for="resend-email">邮箱</label>
+          <input id="resend-email" name="email" type="email" autocomplete="email" required value={email} placeholder="you@example.com" />
+          <p class="field-help">重发会立即使旧验证码失效。</p>
+        </div>
+        <button class="btn btn-ghost btn-wide" type="submit">重新发送验证码</button>
+      </form>
+
+      {testMode && (
+        <p class="form-notice form-notice-quiet">
+          测试模式不会真实发信，验证码固定为 <code>000000</code>。
+        </p>
+      )}
+    </div>
+  </section>
+</BaseLayout>

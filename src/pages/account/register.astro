@@ -37,8 +37,11 @@ const testMode = isTestMode();
         </div>
         <button class="btn btn-primary btn-wide" type="submit">创建账号</button>
       </form>
-      {testMode && <p class="form-notice form-notice-quiet">测试模式下新账号会自动跳过真实邮箱验证，方便本地验收。</p>}
+      {testMode && (
+        <p class="form-notice form-notice-quiet">
+          测试模式不会真实发信，验证码固定为 <code>000000</code>；注册后仍需在验证页完成邮箱验证。
+        </p>
+      )}
     </div>
   </section>
 </BaseLayout>
-
