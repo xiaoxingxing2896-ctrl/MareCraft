@@ -9,9 +9,10 @@ import { THEME_COOKIE, normalizeTheme } from '../lib/theme';
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
-const { title = '首页', description = site.description } = Astro.props;
+const { title = '首页', description = site.description, noindex = false } = Astro.props;
 const theme = normalizeTheme(Astro.cookies.get(THEME_COOKIE)?.value);
 const testMode = isTestMode();
 const pageTitle = title === '首页' ? `${site.name} · ${site.tagline}` : `${title} · ${site.name}`;
@@ -25,6 +26,7 @@ const pageTitle = title === '首页' ? `${site.name} · ${site.tagline}` : `${ti
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content={theme === 'light' ? '#f4f0e7' : '#071215'} />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{pageTitle}</title>
   </head>
@@ -46,4 +48,3 @@ const pageTitle = title === '首页' ? `${site.name} · ${site.tagline}` : `${ti
     <SiteFooter />
   </body>
 </html>
-

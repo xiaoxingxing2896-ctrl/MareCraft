@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { WikiTreeSection } from '../../lib/wiki-store';
+import { getWikiTree } from '../../lib/wiki-store';
+
+let tree: WikiTreeSection[] = [];
+let loadError = false;
+try {
+  tree = await getWikiTree();
+} catch (error) {
+  console.error('Wiki home load failed', error);
+  loadError = true;
+}
+const pageCount = tree.reduce((total, section) => total + section.pages.length, 0);
+---
+
+<BaseLayout title="Wiki" description="MareCraft 服务器 Wiki：六个栏目、三十个页面、设施总表与安全 Markdown 文档。">
+  <section class="page-shell wiki-home-shell">
+    <div class="container">
+      <header class="wiki-home-heading">
+        <div>
+          <p class="eyebrow">SERVER WIKI / INDEX</p>
+          <h1>服务器 Wiki</h1>
+          <p class="page-lead">
+            六个栏目、三十个页面：从新手线出发，查设施、看地图、找指令，也可以搜索标题、正文和设施区域。
+          </p>
+        </div>
+        <a class="btn btn-primary" href="/wiki/start">从新手线开始</a>
+      </header>
+
+      <div class="wiki-search-panel">
+        <form method="get" action="/wiki/search" class="wiki-search-form" role="search">
+          <label for="wiki-home-search">搜索 Wiki</label>
+          <div class="wiki-search-row">
+            <input id="wiki-home-search" name="q" type="search" maxlength="100" placeholder="页面标题、正文、设施名或区域……" />
+            <button class="btn btn-primary" type="submit">搜索</button>
+          </div>
+        </form>
+        <div class="wiki-home-links">
+          <a class="text-link" href="/wiki/facilities">设施总表与分布图 →</a>
+          <a class="text-link" href="/map">打开 Minecraft 地图 →</a>
+          <a class="text-link" href="/transit">打开地狱交通图 →</a>
+        </div>
+      </div>
+
+      {loadError && <p class="form-error" role="alert">Wiki 目录暂时读取失败，请稍后刷新重试。</p>}
+
+      <div class="wiki-home-meta">
+        <span>栏目 <strong>{tree.length}</strong></span>
+        <span>页面 <strong>{pageCount}</strong></span>
+        <span>安全 Markdown · 服务端渲染</span>
+      </div>
+
+      <div class="wiki-section-grid">
+        {tree.map((section) => (
+          <section class="card wiki-section-card">
+            <div class="wiki-section-card-head">
+              <div>
+                <p class="eyebrow eyebrow-tight">{section.tag}</p>
+                <h2>{section.label}</h2>
+              </div>
+              <span class="status-pill">{section.pages.length} 页</span>
+            </div>
+            <p class="wiki-section-short">{section.short_label}</p>
+            <ul>
+              {section.pages.map((page) => (
+                <li>
+                  <a href={`/wiki/${page.slug}`}>
+                    <span>{page.nav_label}</span>
+                    {page.is_demo === 1 && <span class="demo-badge">DEMO</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <div class="empty-panel wiki-home-note">
+        <span class="status-pill">DEMO 内容</span>
+        <p>
+          当前 30 个页面为明确标 DEMO 的示例正文，不代表真实服务器规则；旧仓库 Wiki 正文尚未获得逐项授权，真实资料接入后会替换这些示例。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+

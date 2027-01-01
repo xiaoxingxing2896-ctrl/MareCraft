@@ -236,3 +236,5 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-post-de
     }
   });
 }
+
+export {};

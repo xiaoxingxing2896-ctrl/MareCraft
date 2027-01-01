@@ -76,7 +76,7 @@ export async function preparePhotos(
       return { error: '无法读取上传的图片。' };
     }
     const info = inspectImage(bytes);
-    if (!info) {
+    if (!info || info.contentType === 'image/gif') {
       return { error: '只接受真实的 PNG、JPEG 或 WebP 图片，扩展名或 MIME 不能替代内容校验。' };
     }
     const id = crypto.randomUUID();
@@ -158,4 +158,3 @@ export function photoInsertStatement(
       now,
     );
 }
-

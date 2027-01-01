@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inspectImage, sha256Hex } from '../../src/lib/image';
 import { MAX_PHOTO_BYTES } from '../../src/lib/post-validation';
-import { makeJpegHeader, makePng, makeWebp } from '../helpers/images';
+import { makeGif, makeJpegHeader, makePng, makeWebp } from '../helpers/images';
 
 describe('image content inspection', () => {
   it('reads real PNG dimensions and rejects corrupt or truncated PNG data', () => {
@@ -44,5 +44,14 @@ describe('image content inspection', () => {
     expect(first).toBe(second);
     expect(first).toMatch(/^[0-9a-f]{64}$/);
     expect(first).not.toContain('MareCraft');
+  });
+
+  it('reads GIF dimensions and rejects invalid GIF signatures or zero dimensions', () => {
+    expect(inspectImage(makeGif(16, 9))).toMatchObject({ contentType: 'image/gif', extension: 'gif', width: 16, height: 9 });
+    expect(inspectImage(makeGif(0, 9))).toBeNull();
+    const bad = makeGif(4, 4);
+    bad.write('GIF00a', 0, 'ascii');
+    expect(inspectImage(bad)).toBeNull();
+    expect(inspectImage(makeGif(4, 4).subarray(0, 13))).toBeNull();
   });
 });

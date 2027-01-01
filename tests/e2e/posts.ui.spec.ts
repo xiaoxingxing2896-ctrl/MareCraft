@@ -180,6 +180,9 @@ test.describe('Phase 4 community pages', () => {
     const ids: string[] = [];
     const title = `E2E 编辑与删图 ${Date.now()}`;
     const body = '编辑前的正文\n第二行';
+    page.on('dialog', (dialog) => {
+      void dialog.accept();
+    });
     try {
       const created = await createPostApi(api.context, api.csrfToken, { title, body }, {
         name: 'first.png',
@@ -206,6 +209,7 @@ test.describe('Phase 4 community pages', () => {
 
       await page.getByRole('link', { name: '编辑或管理图片' }).click();
       await expect(page).toHaveURL(new RegExp(`/history/${postId}/edit$`));
+      await page.waitForLoadState('networkidle');
       await page.locator('#post-photos').setInputFiles({
         name: 'second.jpg',
         mimeType: 'image/jpeg',
@@ -236,9 +240,8 @@ test.describe('Phase 4 community pages', () => {
       await expect(page.locator('#lightbox')).toBeHidden();
 
       await page.getByRole('link', { name: '编辑或管理图片' }).click();
-      page.once('dialog', (dialog) => {
-        void dialog.accept();
-      });
+      await expect(page).toHaveURL(new RegExp(`/history/${postId}/edit$`));
+      await page.waitForLoadState('networkidle');
       await Promise.all([
         page.waitForURL(/\/history\/[0-9a-f-]+\/edit\?photo=deleted$/),
         page.locator('.edit-photo-delete button').first().click(),
@@ -246,10 +249,8 @@ test.describe('Phase 4 community pages', () => {
       await expect(page.locator('.form-notice')).toContainText('图片已删除');
       await expect(page.locator('.edit-photo')).toHaveCount(1);
       expect((await page.request.get(`${baseURL}${photoUrls[0]}`)).status()).toBe(404);
+      await page.waitForLoadState('networkidle');
 
-      page.once('dialog', (dialog) => {
-        void dialog.accept();
-      });
       await Promise.all([
         page.waitForURL(/\/history$/),
         page.locator('#post-delete-form button[type="submit"]').click(),

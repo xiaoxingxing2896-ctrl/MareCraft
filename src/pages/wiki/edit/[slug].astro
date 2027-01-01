@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { hasRole } from '../../../lib/auth/guards';
+import {
+  findWikiPage,
+  getFacilityByPageSlug,
+  getWikiTree,
+  listWikiImages,
+  type FacilityRow,
+  type WikiImageRow,
+  type WikiPageWithSection,
+  type WikiTreeSection,
+} from '../../../lib/wiki-store';
+
+const user = Astro.locals.user;
+const session = Astro.locals.session;
+if (!user || !session) {
+  return Astro.redirect(`/account/login?redirect=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`);
+}
+const allowed = hasRole(user.role, ['admin', 'owner']);
+if (!allowed) Astro.response.status = 403;
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow');
+const slug = Astro.params.slug ?? '';
+
+let page: WikiPageWithSection | null = null;
+let tree: WikiTreeSection[] = [];
+let images: WikiImageRow[] = [];
+let facility: FacilityRow | null = null;
+let loadError = false;
+if (allowed && slug) {
+  try {
+    [page, tree, images] = await Promise.all([
+      findWikiPage(slug),
+      getWikiTree(),
+      listWikiImages(),
+    ]);
+    if (page) facility = await getFacilityByPageSlug(page.slug);
+  } catch (error) {
+    console.error('Wiki edit page load failed', error);
+    loadError = true;
+  }
+}
+if (allowed && !page && !loadError) Astro.response.status = 404;
+if (loadError) Astro.response.status = 500;
+
+const error = Astro.url.searchParams.get('error');
+const messages: Record<string, string> = {
+  validation: '页面参数不完整或格式错误；已保留原页面。',
+  conflict: '保存冲突：页面已被更新。请复制当前正文，刷新后合并再保存。',
+  referenced: '设施表仍引用此页面，不能删除。',
+  'image-required': '请选择一张图片。',
+  'image-empty': '图片不能是空文件。',
+  'image-size': 'Wiki 配图不能超过 4 MB。',
+  'image-type': '只接受真实的 PNG、JPEG、WebP 或 GIF 图片。',
+  'image-read': '无法读取上传的图片。',
+  'image-save': '图片上传失败。',
+};
+const notice =
+  Astro.url.searchParams.get('saved') === '1'
+    ? '页面已保存，版本已更新。'
+    : Astro.url.searchParams.get('created') === '1'
+      ? '页面已创建。'
+      : Astro.url.searchParams.get('image') === 'uploaded'
+        ? '图片已上传，可在下方复制 Markdown 引用。'
+        : Astro.url.searchParams.get('image') === 'deleted'
+          ? '图片已删除。'
+          : error
+            ? messages[error] ?? '操作没有成功，请重试。'
+            : null;
+---
+
+<BaseLayout title={page ? `编辑 Wiki · ${page.title}` : '编辑 Wiki 页面'} description="MareCraft Wiki 管理：编辑页面、预览 Markdown 与管理配图。" noindex>
+  <section class="page-shell wiki-admin-shell">
+    <div class="container">
+      <header class="wiki-home-heading">
+        <div>
+          <p class="eyebrow">SERVER WIKI / CMS / EDIT</p>
+          <h1>{page ? '编辑 Wiki 页面' : loadError ? '读取失败' : '页面不存在'}</h1>
+          {page && <p class="page-lead">{page.slug} · {page.section_label} · 当前版本 v{page.version}</p>}
+        </div>
+        {allowed && <a class="btn btn-ghost" href="/wiki/edit">返回 Wiki 管理</a>}
+      </header>
+
+      {!allowed ? (
+        <div class="empty-panel">
+          <span class="status-pill">403 · 没有权限</span>
+          <h1>Wiki 编辑仅对管理员与所有者开放</h1>
+          <p>当前账号没有编辑权限。可以返回 <a class="text-link" href="/wiki">Wiki 首页</a>。</p>
+        </div>
+      ) : !page ? (
+        <div class="empty-panel">
+          <span class="status-pill">{loadError ? '500' : '404'}</span>
+          <h1>{loadError ? '暂时无法读取 Wiki 页面' : 'Wiki 页面不存在'}</h1>
+          <p>{loadError ? '请稍后刷新重试。' : '它可能已被删除，或者 slug 有误。'}</p>
+          <a class="btn btn-primary btn-small" href="/wiki/edit">返回 Wiki 管理</a>
+        </div>
+      ) : (
+        <>
+          {notice && (
+            <p class:list={['form-notice', { 'form-error': Boolean(error) }]} role="status">{notice}</p>
+          )}
+
+          <div class="wiki-admin-edit-layout">
+            <div class="card wiki-page-editor-card">
+              <p class="card-kicker">PAGE CONTENT</p>
+              <h2>页面内容</h2>
+              <form
+                id="wiki-page-form"
+                class="wiki-page-form"
+                method="post"
+                action={`/api/wiki/pages/${encodeURIComponent(page.slug)}`}
+                data-wiki-page-form
+                data-mode="update"
+              >
+                <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                <input type="hidden" name="intent" value="update" />
+                <input type="hidden" name="version" value={page.version} />
+                <div class="field-row">
+                  <div class="field">
+                    <label for="wiki-section">栏目</label>
+                    <select id="wiki-section" name="section_key" required>
+                      {tree.map((section) => (
+                        <option value={section.key} selected={section.key === page.section_key}>{section.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="wiki-slug">slug（不可在编辑中修改）</label>
+                    <input id="wiki-slug" name="slug" type="text" value={page.slug} readonly />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="wiki-title">页面标题</label>
+                  <input id="wiki-title" name="title" type="text" maxlength="120" required value={page.title} />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="wiki-nav-label">导航名称</label>
+                    <input id="wiki-nav-label" name="nav_label" type="text" maxlength="60" required value={page.nav_label} />
+                  </div>
+                  <div class="field">
+                    <label for="wiki-nav-short">导航短名</label>
+                    <input id="wiki-nav-short" name="nav_short" type="text" maxlength="30" value={page.nav_short} />
+                  </div>
+                  <div class="field">
+                    <label for="wiki-sort-order">排序</label>
+                    <input id="wiki-sort-order" name="sort_order" type="number" step="1" required value={page.sort_order} />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="wiki-body">Markdown 正文</label>
+                  <textarea id="wiki-body" name="body_md" rows="22" maxlength="50000" required>{page.body_md}</textarea>
+                </div>
+                <div class="wiki-editor-actions">
+                  <button type="button" class="btn btn-ghost btn-small" data-wiki-preview-button>安全预览</button>
+                  <span class="field-help">原始 HTML 不会执行；图片地址仅接受 /media/wiki/ 下的配图。</span>
+                </div>
+                <div class="markdown-body wiki-preview" data-wiki-preview hidden></div>
+                <p class="form-error" data-wiki-form-error role="alert" hidden></p>
+                <div class="post-editor-actions">
+                  <a class="btn btn-ghost" href={`/wiki/${page.slug}`}>查看公开页面</a>
+                  <button class="btn btn-primary" type="submit">保存页面</button>
+                </div>
+              </form>
+            </div>
+
+            <aside class="wiki-admin-side">
+              <section class="card wiki-image-upload-card">
+                <p class="card-kicker">WIKI IMAGES</p>
+                <h2>上传配图</h2>
+                <p class="field-help">PNG / JPEG / WebP / GIF，单张不超过 4 MB。文件写入 R2 的 wiki/ 前缀，与地图瓦片、帖子图片隔离。</p>
+                <form method="post" action="/api/wiki/images" enctype="multipart/form-data" class="wiki-image-upload-form">
+                  <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                  <input type="hidden" name="returnSlug" value={page.slug} />
+                  <div class="field">
+                    <label for="wiki-image-file">选择图片</label>
+                    <input id="wiki-image-file" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required />
+                  </div>
+                  <button class="btn btn-primary btn-small" type="submit">上传配图</button>
+                </form>
+              </section>
+
+              <section class="card wiki-image-library">
+                <h2>已上传图片</h2>
+                {images.length === 0 ? (
+                  <p class="field-help">还没有 Wiki 配图。</p>
+                ) : (
+                  <div class="wiki-image-list">
+                    {images.map((image) => (
+                      <figure class="wiki-image-item">
+                        <img src={`/media/wiki/${image.id}`} alt={image.filename} width={image.width} height={image.height} loading="lazy" />
+                        <figcaption>
+                          <strong>{image.filename}</strong>
+                          <span>{image.width}×{image.height} · {(image.byte_size / 1024).toFixed(1)} KB</span>
+                        </figcaption>
+                        <code class="wiki-image-snippet">{`![${image.filename}](/media/wiki/${image.id})`}</code>
+                        <form method="post" action={`/api/wiki/images/${image.id}`} data-wiki-confirm>
+                          <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                          <input type="hidden" name="returnSlug" value={page.slug} />
+                          <button class="btn btn-danger btn-small" type="submit">删除图片</button>
+                        </form>
+                      </figure>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section class="card wiki-danger-card">
+                <p class="card-kicker">DANGER ZONE</p>
+                <h2>删除页面</h2>
+                {facility ? (
+                  <p class="field-help">设施表仍引用此页面（{facility.code} {facility.name}），暂不能删除。可先移除引用或保留页面。</p>
+                ) : (
+                  <>
+                    <p class="field-help">删除后此页面会从目录、搜索和公开路由中消失；版本必须匹配当前 v{page.version}。</p>
+                    <form method="post" action={`/api/wiki/pages/${encodeURIComponent(page.slug)}`} data-wiki-confirm>
+                      <input type="hidden" name="csrfToken" value={session.csrfToken} />
+                      <input type="hidden" name="intent" value="delete" />
+                      <input type="hidden" name="version" value={page.version} />
+                      <button class="btn btn-danger btn-small" type="submit">删除整页</button>
+                    </form>
+                  </>
+                )}
+              </section>
+            </aside>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../../../scripts/wiki-editor';
+</script>

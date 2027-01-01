@@ -83,6 +83,8 @@ if (mapElement) {
     maxZoom: 5,
     zoomSnap: 0.25,
     zoomDelta: 0.5,
+    // Instant zoom avoids Leaflet ignoring a reset click while a zoom transition is active.
+    zoomAnimation: false,
   });
   map.setView([0, 0], 0);
 
@@ -421,6 +423,7 @@ if (mapElement) {
 
   resetButton?.addEventListener('click', () => {
     if (dataBounds) {
+      map.stop();
       map.fitBounds(dataBounds, { padding: [16, 16], maxZoom: 1, animate: false });
       if (jumpMessage) jumpMessage.textContent = '已回到瓦片范围。';
     } else if (jumpMessage) {

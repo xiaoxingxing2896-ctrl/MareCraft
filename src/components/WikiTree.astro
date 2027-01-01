@@ -1,0 +1,40 @@
+---
+import type { WikiTreeSection } from '../lib/wiki-store';
+
+interface Props {
+  tree: WikiTreeSection[];
+  currentSlug?: string;
+  mobile?: boolean;
+}
+
+const { tree, currentSlug, mobile = false } = Astro.props;
+---
+
+<nav class="wiki-tree" aria-label={mobile ? '移动端 Wiki 目录' : 'Wiki 页面树'}>
+  {
+    tree.map((section) => (
+      <details class="wiki-tree-section" open={!mobile}>
+        <summary>
+          <span class="wiki-tree-tag">{section.tag}</span>
+          <span class="wiki-tree-label">{section.label}</span>
+          <span class="wiki-tree-count">{section.pages.length}</span>
+        </summary>
+        <ul>
+          {section.pages.map((page) => (
+            <li>
+              <a
+                href={`/wiki/${page.slug}`}
+                class:list={['wiki-tree-link', { active: page.slug === currentSlug }]}
+                aria-current={page.slug === currentSlug ? 'page' : undefined}
+              >
+                <span class="wiki-tree-short">{page.nav_short || '·'}</span>
+                <span>{page.nav_label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))
+  }
+</nav>
+

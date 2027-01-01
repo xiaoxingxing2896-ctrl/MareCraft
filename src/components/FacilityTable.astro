@@ -1,0 +1,91 @@
+---
+import type { FacilityRow } from '../lib/wiki-store';
+import { facilityStatusLabel } from '../lib/wiki-labels';
+
+interface Props {
+  facilities: FacilityRow[];
+  allCount: number;
+  status: string;
+  q: string;
+}
+
+const { facilities, allCount, status, q } = Astro.props;
+const statusOptions = [
+  ['all', '全部状态'],
+  ['open', '已开放'],
+  ['wip', '建设中'],
+  ['todo', '待补充'],
+] as const;
+---
+
+<section class="facility-section" aria-label="设施总表">
+  <div class="facility-section-head">
+    <div>
+      <p class="eyebrow eyebrow-tight">FACILITIES / TABLE</p>
+      <h2>设施总表</h2>
+    </div>
+    <span class="status-pill">筛选结果 {facilities.length} / {allCount}</span>
+  </div>
+
+  <form class="facility-filter" method="get" action="/wiki/facilities#facility-table">
+    <div class="field">
+      <label for="facility-q">搜索设施名、编号或区域</label>
+      <input id="facility-q" name="q" type="search" value={q} maxlength="100" placeholder="例如：铁农场 / 主世界 / F02" />
+    </div>
+    <div class="field">
+      <label for="facility-status">开放状态</label>
+      <select id="facility-status" name="status">
+        {statusOptions.map(([value, label]) => <option value={value} selected={value === status}>{label}</option>)}
+      </select>
+    </div>
+    <div class="facility-filter-actions">
+      <button class="btn btn-primary btn-small" type="submit">筛选</button>
+      <a class="btn btn-ghost btn-small" href="/wiki/facilities">清除</a>
+    </div>
+  </form>
+
+  {
+    facilities.length > 0 ? (
+      <div class="facility-table-wrap" id="facility-table">
+        <table class="facility-table">
+          <caption>DEMO 设施示例；真实名称、坐标、状态与负责人待管理员补充。</caption>
+          <thead>
+            <tr>
+              <th scope="col">编号</th>
+              <th scope="col">设施</th>
+              <th scope="col">区域</th>
+              <th scope="col">状态</th>
+              <th scope="col">产出</th>
+              <th scope="col">负责人</th>
+            </tr>
+          </thead>
+          <tbody>
+            {facilities.map((facility) => (
+              <tr>
+                <td class="facility-code">{facility.code}</td>
+                <td>
+                  <a class="text-link" href={`/wiki/${facility.page_slug}`}>{facility.name}</a>
+                  {facility.is_demo === 1 && <span class="demo-badge">DEMO</span>}
+                </td>
+                <td>{facility.region}</td>
+                <td>
+                  <span class:list={['status-pill', `facility-status-${facility.status}`]}>
+                    {facilityStatusLabel(facility.status)}
+                  </span>
+                </td>
+                <td>{facility.output}</td>
+                <td>{facility.manager}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="empty-panel">
+        <span class="status-pill">没有匹配设施</span>
+        <p>当前状态或关键词没有对应设施。可以清除筛选，或回到 <a class="text-link" href="/wiki/facilities">设施总表</a>。</p>
+      </div>
+    )
+  }
+</section>
+

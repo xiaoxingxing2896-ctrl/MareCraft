@@ -103,6 +103,8 @@ test.describe('Phase 3 map page', () => {
     await expect.poll(async () => page.locator('.leaflet-image-layer').count()).toBe(1);
     await expect(page.locator('.leaflet-image-layer[data-tile-layer="overlay"]')).toHaveCount(1);
     await page.locator('#map-reset').click();
+    await expect(page.locator('#map')).toHaveAttribute('data-center-x', '0');
+    await expect(page.locator('#map')).toHaveAttribute('data-center-z', '0');
     await expect(page.locator('.leaflet-image-layer')).toHaveCount(4);
 
     const spawnRow = page.locator('.marker-row[data-marker-id="demo-marker-overworld-spawn"]');

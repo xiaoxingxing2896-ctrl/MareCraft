@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { demoFacilities, wikiPages, wikiSections } from './wiki-demo-data.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const temp = path.join(root, '.wrangler', 'temp');
@@ -311,6 +312,32 @@ sql.push(
            (SELECT id FROM users WHERE email = 'owner@test.local'), ${quote(now)});`,
 );
 
+for (const section of wikiSections) {
+  sql.push(
+    `INSERT OR IGNORE INTO wiki_sections (key, label, short_label, tag, sort_order)
+     VALUES (${quote(section.key)}, ${quote(section.label)}, ${quote(section.short_label)}, ${quote(section.tag)}, ${section.sort_order});`,
+  );
+}
+for (const page of wikiPages) {
+  sql.push(
+    `INSERT OR IGNORE INTO wiki_pages
+       (id, section_key, slug, title, nav_label, nav_short, body_md, version, is_demo, sort_order, created_at, updated_at)
+     VALUES (${quote(`demo-wiki-${page.slug}`)}, ${quote(page.section)}, ${quote(page.slug)}, ${quote(page.title)},
+             ${quote(page.nav_label)}, ${quote(page.nav_short)}, ${quote(page.body_md)}, 1, 1, ${page.sort_order},
+             ${quote(now)}, ${quote(now)});`,
+  );
+}
+for (const facility of demoFacilities) {
+  sql.push(
+    `INSERT OR IGNORE INTO facilities
+       (id, code, name, page_slug, region, x, y, z, status, output, manager, note, map_x, map_y, sort_order, is_demo)
+     VALUES (${quote(facility.id)}, ${quote(facility.code)}, ${quote(facility.name)}, ${quote(facility.page_slug)},
+             ${quote(facility.region)}, ${facility.x}, ${facility.y}, ${facility.z}, ${quote(facility.status)},
+             ${quote(facility.output)}, ${quote(facility.manager)}, ${quote(facility.note)},
+             ${facility.map_x}, ${facility.map_y}, ${facility.sort_order}, 1);`,
+  );
+}
+
 for (const { key, file } of uploads) {
   run('npx.cmd', [
     'wrangler',
@@ -331,5 +358,5 @@ fs.writeFileSync(sqlPath, sql.join('\n') + '\n', 'utf8');
 run('npx.cmd', ['wrangler', 'd1', 'execute', 'DB', remote ? '--remote' : '--local', '--file', sqlPath]);
 
 console.log(
-  `Seeded ${uploads.length} DEMO tiles, ${markers.length} DEMO markers and 9 DEMO transit lines (${remote ? 'remote' : 'local'}).`,
+  `Seeded ${uploads.length} DEMO tiles, ${markers.length} DEMO markers, 9 DEMO transit lines, ${wikiPages.length} DEMO wiki pages and ${demoFacilities.length} DEMO facilities (${remote ? 'remote' : 'local'}).`,
 );

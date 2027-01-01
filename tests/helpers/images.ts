@@ -72,3 +72,11 @@ export function makeWebp(width = 3, height = 2): Buffer {
   return bytes;
 }
 
+export function makeGif(width = 3, height = 2): Buffer {
+  const bytes = Buffer.alloc(14);
+  bytes.write('GIF89a', 0, 'ascii');
+  bytes.writeUInt16LE(width, 6);
+  bytes.writeUInt16LE(height, 8);
+  bytes[13] = 0x3b;
+  return bytes;
+}

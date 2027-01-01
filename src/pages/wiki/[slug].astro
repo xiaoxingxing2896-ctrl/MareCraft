@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiTree from '../../components/WikiTree.astro';
+import FacilityTable from '../../components/FacilityTable.astro';
+import FacilityMap from '../../components/FacilityMap.astro';
+import { hasRole } from '../../lib/auth/guards';
+import { formatDate } from '../../lib/format';
+import { markdownExcerpt, renderSafeMarkdown } from '../../lib/markdown';
+import { facilityStatusLabel } from '../../lib/wiki-labels';
+import {
+  findWikiPage,
+  getFacilityByPageSlug,
+  getWikiTree,
+  listFacilities,
+  type FacilityRow,
+  type WikiPageWithSection,
+  type WikiTreeSection,
+} from '../../lib/wiki-store';
+
+const slug = Astro.params.slug ?? '';
+let page: WikiPageWithSection | null = null;
+let tree: WikiTreeSection[] = [];
+let loadError = false;
+try {
+  [page, tree] = await Promise.all([findWikiPage(slug), getWikiTree()]);
+} catch (error) {
+  console.error('Wiki page load failed', error);
+  loadError = true;
+}
+if (!page && !loadError) Astro.response.status = 404;
+if (loadError) Astro.response.status = 500;
+
+const user = Astro.locals.user;
+const canManage = hasRole(user?.role, ['admin', 'owner']);
+const html = page ? renderSafeMarkdown(page.body_md) : '';
+const description = page ? markdownExcerpt(page.body_md, 120) : 'MareCraft 服务器 Wiki。';
+
+ let facility: FacilityRow | null = null;
+let allFacilities: FacilityRow[] = [];
+let filteredFacilities: FacilityRow[] = [];
+if (page && !loadError) {
+  try {
+    facility = await getFacilityByPageSlug(page.slug);
+    if (page.slug === 'facilities') {
+      const statusParam = Astro.url.searchParams.get('status') ?? 'all';
+      const status = ['open', 'wip', 'todo'].includes(statusParam) ? statusParam : 'all';
+      const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+      [allFacilities, filteredFacilities] = await Promise.all([
+        listFacilities(),
+        listFacilities({ status: status === 'all' ? undefined : status, q }),
+      ]);
+    }
+  } catch (error) {
+    console.error('Wiki facility data load failed', error);
+  }
+}
+
+const flat = tree.flatMap((section) => section.pages);
+const currentIndex = flat.findIndex((item) => item.slug === page?.slug);
+const previous = currentIndex > 0 ? flat[currentIndex - 1] : null;
+const next = currentIndex >= 0 && currentIndex < flat.length - 1 ? flat[currentIndex + 1] : null;
+const section = page ? tree.find((item) => item.key === page.section_key) : null;
+const sectionHref = section?.pages[0] ? `/wiki/${section.pages[0].slug}` : '/wiki';
+---
+
+<BaseLayout title={page ? `Wiki · ${page.title}` : 'Wiki'} description={description}>
+  {
+    page ? (
+      <section class="page-shell wiki-shell">
+        <div class="container wiki-layout">
+          <aside class="wiki-sidebar">
+            <form class="wiki-sidebar-search" method="get" action="/wiki/search" role="search">
+              <label for="wiki-sidebar-q">搜索 Wiki</label>
+              <div class="wiki-sidebar-search-row">
+                <input id="wiki-sidebar-q" name="q" type="search" maxlength="100" placeholder="页面、正文或设施…" />
+                <button class="btn btn-ghost btn-small" type="submit">搜索</button>
+              </div>
+            </form>
+            <WikiTree tree={tree} currentSlug={page.slug} />
+            <div class="wiki-sidebar-links">
+              <a class="text-link" href="/wiki">← Wiki 首页</a>
+              <a class="text-link" href="/wiki/facilities">设施总表与分布图</a>
+              {canManage && <a class="text-link" href={`/wiki/edit/${page.slug}`}>编辑此页</a>}
+              {canManage && <a class="text-link" href="/wiki/edit">管理 Wiki</a>}
+            </div>
+          </aside>
+
+          <div class="wiki-main">
+            <details class="wiki-mobile-nav">
+              <summary>Wiki 目录 · {page.section_label}</summary>
+              <WikiTree tree={tree} currentSlug={page.slug} mobile />
+            </details>
+
+            <nav class="wiki-breadcrumb" aria-label="面包屑导航">
+              <a href="/wiki">Wiki</a>
+              <span aria-hidden="true">/</span>
+              <a href={sectionHref}>{page.section_label}</a>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{page.nav_label}</span>
+            </nav>
+
+            <article class="wiki-article">
+              <header class="wiki-article-header">
+                <p class="eyebrow">{page.section_label} / {page.nav_short || page.nav_label}</p>
+                <div class="wiki-detail-tags">
+                  {page.is_demo === 1 && <span class="demo-badge">DEMO</span>}
+                  <span class="status-pill">版本 v{page.version}</span>
+                  <span class="status-pill">更新于 {formatDate(page.updated_at)}</span>
+                </div>
+                <h1>{page.title}</h1>
+                {page.is_demo === 1 && (
+                  <p class="wiki-demo-note">此页为 DEMO 示例正文，真实服务器规则与资料尚未确认。</p>
+                )}
+              </header>
+
+              {facility && page.slug !== 'facilities' && (
+                <aside class="wiki-facility-callout" aria-label="设施信息">
+                  <p class="eyebrow eyebrow-tight">FACILITY {facility.code}</p>
+                  <h2>{facility.name}</h2>
+                  <dl>
+                    <div><dt>状态</dt><dd>{facilityStatusLabel(facility.status)}</dd></div>
+                    <div><dt>区域</dt><dd>{facility.region}</dd></div>
+                    <div><dt>产出</dt><dd>{facility.output}</dd></div>
+                    <div><dt>负责人</dt><dd>{facility.manager}</dd></div>
+                  </dl>
+                  <p class="field-help">{facility.note}</p>
+                  <a class="text-link" href="/wiki/facilities#facility-map">回到设施分布图 →</a>
+                </aside>
+              )}
+
+              <div class="markdown-body" set:html={html} />
+
+              {page.slug === 'facilities' && (
+                <>
+                  <FacilityTable
+                    facilities={filteredFacilities}
+                    allCount={allFacilities.length}
+                    status={Astro.url.searchParams.get('status') ?? 'all'}
+                    q={Astro.url.searchParams.get('q') ?? ''}
+                  />
+                  <FacilityMap facilities={allFacilities} />
+                </>
+              )}
+
+              <footer class="wiki-article-footer">
+                {previous ? <a class="text-link" href={`/wiki/${previous.slug}`}>← {previous.nav_label}</a> : <span />}
+                {next ? <a class="text-link" href={`/wiki/${next.slug}`}>{next.nav_label} →</a> : <span />}
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <section class="page-shell">
+        <div class="container">
+          <div class="empty-panel">
+            <span class="status-pill">{loadError ? '读取失败' : '404 · 页面不存在'}</span>
+            <h1>{loadError ? '暂时无法读取 Wiki 页面' : '没有找到这篇 Wiki'}</h1>
+            <p>{loadError ? '请稍后刷新重试。' : '页面可能已被删除或链接有误。可以回到目录重新查找。'}</p>
+            <a class="btn btn-primary btn-small" href="/wiki">返回 Wiki 首页</a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+

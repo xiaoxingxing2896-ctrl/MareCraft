@@ -1,13 +1,13 @@
 # MareCraft 测试报告
 
-> 本文件按阶段追加实际测试结果。Phase 1–4 记录见下；Phase 5–7 完成后继续补充，最终报告在 Phase 8 收口。  
+> 本文件按阶段追加实际测试结果。Phase 1–5 记录见下；Phase 6–7 完成后继续补充，最终报告在 Phase 8 收口。  
 > 测试日期：2027-01-01（Asia/Shanghai）  
 > 环境：Windows、Node.js v26.14.0、npm 11.21.3、Astro 7.4.4、`@astrojs/cloudflare` 14.4.11、Wrangler 4.177.0、Playwright 1.66.1、Microsoft Edge（`channel: msedge`）  
 > 应用：本地 Cloudflare Worker 预览（`astro preview`）+ 本地 D1；`TEST_MODE=true`。
 
 ## 1. 测试范围与边界
 
-- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面、Phase 3 地图/标注系统与 Phase 4 社区/图片/交通系统，不包含 Phase 5–6 尚未实现的业务页面。
+- 本报告当前覆盖 Phase 1 基础设施/认证 MVP、Phase 2 门户页面、Phase 3 地图/标注、Phase 4 社区/图片/交通与 Phase 5 Wiki/CMS，不包含 Phase 6 尚未实现的账户收口与瓦片管理台。
 - 测试账号：`owner@test.local`（owner）、`admin@test.local`（admin）、`user@test.local`（user）；测试密码由 `TEST_INIT_PASSWORD` 提供，本次采用文档默认值 `McMapTest123`。
 - 测试数据库：`.wrangler/state` 中的本地 D1；通过 `wrangler d1 migrations apply DB --local` 建表，通过种子脚本写入账号。
 - 测试站点只在本地 HTTP 启动，未部署到 Cloudflare；**本报告不包含线上部署、真实邮件或 HTTPS/Secure Cookie 的实际验证**。
@@ -252,7 +252,51 @@ Phase 1 的**基础设施与认证 MVP 已完成本地实际测试**：Vitest 6/
 - 交通触屏双指手势代码已实现，但只在桌面浏览器用鼠标/键盘/滚轮验证；未做真实触屏设备专项。
 - R2 故障注入、异常网络下的大文件上传中断、真实邮件/限流、Secure Cookie HTTPS、Cloudflare 线上部署均未验证。
 
-## 12. 当前结论
+## 13. Phase 5（Wiki 与 CMS）
 
-截至 Phase 4：Vitest 26/26、Playwright 34/34、Astro/客户端 TypeScript check 0 errors、Worker 构建成功。  
-Phase 1 认证 MVP、Phase 2 门户页面、Phase 3 地图/标注与 Phase 4 社区/图片/交通系统已本地实测；Phase 5 及之后的功能、触屏设备专项、R2 故障注入、Secure 本地不可见项、Cloudflare 线上部署、真实邮件/限流与游戏服状态仍未完成或未验证。
+测试日期：2027-01-01。新增范围：6 栏目/30 页 DEMO Wiki、服务端目录树与面包屑、移动目录、服务端搜索、设施总表状态/关键词筛选、可点击设施分布图、严格 Markdown 安全渲染、admin/owner CMS、页面与栏目 CRUD、版本冲突、安全预览、Wiki 配图上传/删除与 R2 隔离。
+
+### 13.1 执行结果
+
+| 命令/操作 | 结果 |
+|---|---|
+| `npm run check` | 106 个文件，0 errors、0 warnings、0 hints |
+| `npm test` | 7 个测试文件，34/34 通过；新增 Wiki/安全 Markdown 7 项与 GIF 解析 1 项 |
+| `npm run db:migrate:local` | 应用 `0002_wiki_page_order.sql`，新增 `wiki_pages.sort_order` |
+| `npm run db:seed:demo` | 新增 30 个 DEMO Wiki 页面、6 个栏目与 7 个 DEMO 设施 |
+| `npm run test:e2e` | 40/40 通过，3.2m；含 Wiki API/UI 6 项、Phase 1–4 回归 |
+| `npm run build` | 成功；Wiki 阅读页/列表页无客户端脚本 |
+
+### 13.2 新增测试与证据
+
+文件：`tests/unit/wiki.test.ts`、`tests/e2e/wiki.api.spec.ts`、`tests/e2e/wiki.ui.spec.ts`
+
+| # | 账号/角色 | 步骤 | 预期 | 实际 | 结论 |
+|---|---|---|---|---|---|
+| U26–U33 | 不涉及账号 | slug/栏目 key 正则与路径穿越；页面字段/长度/类型；栏目校验；`escapeLike`；原始 HTML/script、`javascript:`、协议相对链接、外部/data 图片、标题降级与 excerpt 清理 | 合法通过，非法拒绝；输出只转义文本、无危险 href/src；h1 降级 h2 | 符合 | 通过 |
+| P5-API1 | 游客、user、admin | 写请求身份/CSRF/非法字段；创建含原始 HTML 的页面；重复 slug；更新、旧版本保存、错误版本删除；公开页 HTML 检查 | 401/403/422/201/409 正确；公开页只有 `&lt;script&gt;`，无可执行 script 或 `javascript:` href；版本递增与 409 | 符合 | 通过 |
+| P5-API2 | admin | 新增/改名/短名/标签/排序/删除栏目；仍有页面时删除栏目；删除设施概览页 | 栏目更新在返回值与排序生效；新页面继承改名后的 section_label；非空栏目 409；设施概览页 409 | 符合 | 通过 |
+| P5-API3 | 游客、user、admin | 安全预览；PNG/JPEG/WebP/GIF 上传；伪造/SVG/4MB 以上拒绝；媒体读取 ETag/304；引用图片删除；删页后再删图 | 预览转义；四格式真实尺寸入库；响应不含 objectKey；`/media/wiki/` 类型正确；引用图片 409；删除后旧 URL 404 | 符合 | 通过 |
+| P5-UI1 | 游客、390px | Wiki 首页 6 栏目/30 页/无 script；文章面包屑/当前页高亮；搜索页；404；移动目录 | 6 栏目与 30 页面；文章页 0 script；搜索命中页面与设施；移动目录展开并能看到页面链接 | 符合 | 通过 |
+| P5-UI2 | 游客 | 设施总表 7 条；按关键词/状态筛选；点击分布图 F02；设施页返回分布图 | 筛选结果 1/2 条正确；F02 跳转到铁农场；返回 `/wiki/facilities#facility-map` 可见 | 符合 | 通过 |
+| P5-UI3 | guest/user/admin | 游客 `/wiki/edit` 重定向；登录 admin；CMS noindex；Markdown 预览；通过 UI 创建页面；上传/删除 Wiki 图片；查看公开页面 | CMS meta 与 X-Robots-Tag 为 noindex；预览显示 h2、原始 script 被转义、无危险链接；创建/上传/删图/公开页可见；公开页 0 script | 符合 | 通过 |
+
+### 13.3 安全与边界证据
+
+- Wiki 阅读页、列表页和公开搜索页均由服务端渲染；浏览器中无 `<script>`。Markdown 使用 `html:false`、拒绝 `javascript:`/协议相对链接、仅允许 `/media/wiki/` 图片；默认标题降级避免重复 h1。
+- CMS 页面设置 `meta robots=noindex,nofollow` 与 `X-Robots-Tag`。所有页面/栏目/图片写 API 均在服务端重新校验登录态、实时 admin/owner 角色与 CSRF。
+- 页面版本以条件 UPDATE（`WHERE slug=? AND version=?`）保护，旧版本返回 409 `currentVersion`；编辑脚本在保存失败时保留当前输入并提示复制/刷新/合并。
+- 设施总表页作为设施分布图入口受删除保护；被设施工序引用的页面也被服务端阻止删除。栏目仍有页面时 409，不能级联误删 Wiki。
+- Wiki 图片写入 R2 的 `wiki/` 前缀，媒体路由按 D1 记录读取图片；删除后服务端新请求 404。浏览器缓存边界与帖子图片相同（`max-age=86400`）。R2 删除失败的重试/日志仅做了代码审查，未做故障注入。
+- 旧仓库真实 Wiki 正文与图片仍未获逐项授权，当前全部为 DEMO 示例内容；CMS API 可创建真实页面，但没有执行旧站正文批量导入。
+
+### 13.4 视觉证据（本机，不进入 Git）
+
+- `reports/phase-5/wiki-home.png`
+- `reports/phase-5/wiki-facilities.png`
+- `reports/phase-5/wiki-edit.png`
+
+## 14. 当前结论
+
+截至 Phase 5：Vitest 34/34、Playwright 40/40、Astro/客户端 TypeScript check 0 errors、Worker 构建成功。  
+Phase 1 认证 MVP、Phase 2 门户页面、Phase 3 地图/标注、Phase 4 社区/图片/交通与 Phase 5 Wiki/CMS 已本地实测；Phase 6 账户收口与瓦片管理、Phase 7 全量验收、Phase 8 最终文档、触屏设备专项、R2 故障注入、Secure Cookie HTTPS、Cloudflare 线上部署、真实邮件/限流与游戏服状态仍未完成或未验证。

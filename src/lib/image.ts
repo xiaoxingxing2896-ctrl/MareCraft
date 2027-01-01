@@ -1,10 +1,10 @@
 import { MAX_PHOTO_BYTES } from './post-validation';
 
-export type ImageContentType = 'image/png' | 'image/jpeg' | 'image/webp';
+export type ImageContentType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
 
 export interface ImageInfo {
   contentType: ImageContentType;
-  extension: 'png' | 'jpg' | 'webp';
+  extension: 'png' | 'jpg' | 'webp' | 'gif';
   width: number;
   height: number;
 }
@@ -176,9 +176,19 @@ function inspectWebp(bytes: Uint8Array): ImageInfo | null {
   return null;
 }
 
+function inspectGif(bytes: Uint8Array): ImageInfo | null {
+  if (bytes.length < 13) return null;
+  const signature = ascii(bytes, 0, 6);
+  if (signature !== 'GIF87a' && signature !== 'GIF89a') return null;
+  const width = u16le(bytes, 6);
+  const height = u16le(bytes, 8);
+  if (width < 1 || height < 1 || bytes[bytes.length - 1] !== 0x3b) return null;
+  return { contentType: 'image/gif', extension: 'gif', width, height };
+}
+
 export function inspectImage(bytes: Uint8Array): ImageInfo | null {
   if (bytes.length === 0 || bytes.length > MAX_PHOTO_BYTES) return null;
-  return inspectPng(bytes) ?? inspectJpeg(bytes) ?? inspectWebp(bytes);
+  return inspectPng(bytes) ?? inspectJpeg(bytes) ?? inspectWebp(bytes) ?? inspectGif(bytes);
 }
 
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {

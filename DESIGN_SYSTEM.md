@@ -197,3 +197,12 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 - [x] 9 条 DEMO 线路/23 个站点交通图；公开查看器支持缩放、平移、复位、图例、站点详情、悬停/选中线路高亮和键盘操作。
 - [x] 维护模式仅 admin/owner 可用；支持拖动、增删节点、改名、撤销/重置；保存 D1 带版本递增与 409 冲突；JSON/SVG/PNG 导出与当前编辑状态一致。
 - [x] 机制：`npm run check`（83 文件，0 errors/warnings/hints）；Vitest 26/26；Playwright 34/34（2027-01-01 本地通过）；真实触屏双指与 R2 故障注入待补测。
+
+## 14. Phase 5 实现检查
+
+- [x] Wiki 首页 6 栏目卡片、30 个 DEMO 页面、服务端搜索；阅读页/列表页/搜索页保持 0 JS。
+- [x] 桌面侧栏页面树、折叠 `<details>`、面包屑、当前页 `aria-current`；移动目录与正文可读。
+- [x] 设施总表服务端状态/关键词筛选、结果计数与空状态；内联 SVG 设施分布图的编号/名称可点击跳转，设施页有多条返回分布图入口。
+- [x] 严格 Markdown：禁用原始 HTML，危险协议与协议相对链接拒绝，图片仅允许 `/media/wiki/`，正文 h1 降级为 h2，外部链接加 `rel`。
+- [x] CMS 仅 admin/owner、noindex；页面/栏目/导航 CRUD、安全预览、版本冲突 409；Wiki 配图 PNG/JPEG/WebP/GIF≤4MB，R2 `wiki/` 前缀；设施与栏目引用保护。
+- [x] 机制：`npm run check`（106 文件，0 errors/warnings/hints）；Vitest 34/34；Playwright 40/40（2027-01-01 本地通过）；旧站真实 Wiki 导入、R2 故障注入与完整无障碍审计待补。
