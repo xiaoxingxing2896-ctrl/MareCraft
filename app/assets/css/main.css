@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light;
+  --ink: var(--td-text-color-primary);
+  --paper: var(--td-bg-color-page);
+  --hero-surface: #123c52;
+  --hero-ink: #f4f8fb;
+  --page-content-width: 1280px;
+  --page-gutter: clamp(16px, 3vw, 40px);
+  --page-section-gap: 24px;
+  --site-header-height: 56px;
+  --site-header-gutter: 12px;
+  --td-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+  font-family: var(--td-font-family);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+:root[theme-mode='dark'] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--paper);
+  font: var(--td-font-body-medium);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-enter-active,
+.layout-enter-active {
+  transition: opacity 260ms ease-out;
+}
+
+.page-leave-active,
+.layout-leave-active {
+  transition: opacity 180ms ease-in;
+}
+
+.page-enter-from,
+.page-leave-to,
+.layout-enter-from,
+.layout-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-enter-active,
+  .page-leave-active,
+  .layout-enter-active,
+  .layout-leave-active {
+    transition: none;
+  }
+}
