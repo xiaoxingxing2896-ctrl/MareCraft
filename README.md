@@ -3,6 +3,8 @@
 > 本文档面向参与 **MareCraft / `mc-map-server` 网站重构设计征集** 的设计师与开发者。
 > 本次征集的基调是：**以 Cloudflare 平台能力为底座，只明确页面大致要求、核心功能基线与必要的鉴权/业务接口能力；视觉设计、前后端架构与技术选型完全放开（不限框架，是否使用 Three.js、Caddy 等均不做要求），同时鼓励极致性能优化、尽量不用 JavaScript。**
 
+> **本次重构交付入口**：本地与构建验收已完成，交付说明见 [DELIVERY.md](DELIVERY.md)。非程序员验收请看 [TESTING_GUIDE.md](TESTING_GUIDE.md)，部署步骤见 [DEPLOYMENT.md](DEPLOYMENT.md)，逐项状态见 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)，测试证据见 [TEST_REPORT.md](TEST_REPORT.md)。当前没有 Cloudflare 线上测试站链接（D-07 B）。
+
 ---
 
 ## 1. 征集定位与四大原则

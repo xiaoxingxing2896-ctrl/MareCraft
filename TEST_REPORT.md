@@ -1,6 +1,6 @@
 # MareCraft 测试报告
 
-> 本文件按阶段追加实际测试结果。Phase 1–7 记录见下；Phase 8 将补齐交付索引与最终验收摘要。  
+> 本文件按阶段追加实际测试结果。Phase 1–8 记录见下，最终交付索引与未验证边界已列入。  
 > 测试日期：2027-01-01（Asia/Shanghai）  
 > 环境：Windows、Node.js v26.14.0、npm 11.21.3、Astro 7.5.8、`@astrojs/cloudflare` 14.4.11、Wrangler 4.177.0、Playwright 1.66.1、Microsoft Edge（`channel: msedge`）  
 > 应用：本地 Cloudflare Worker 预览（`astro preview`）+ 本地 D1；`TEST_MODE=true`。
@@ -413,7 +413,21 @@ Phase 1 的**基础设施与认证 MVP 已完成本地实际测试**：Vitest 6/
 - `reports/phase-7/home-mobile.png`
 - `reports/phase-7/admin-tiles-mobile.png`
 
-## 16. 当前结论
+## 16. Phase 8（交付文档与最终核验）
 
-截至 Phase 7：Vitest 48/48、Playwright 72/72、Astro/客户端 TypeScript check 0 errors、Worker 构建与部署干跑成功。  
-Phase 1–7 本地功能与验收已完成；Phase 8 最终交付文档待做，真实 Resend 投递、HTTPS/Secure Cookie、边缘压缩、远程生产清理与 Cloudflare 线上站点仍未验证。AUTH-03/09/14、SEC-01、DEPLOY-06/07 保持“待测试”，DEPLOY-05 受阻；状态口径见 `IMPLEMENTATION_STATUS.md`。
+Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交付文档：
+
+- `DELIVERY.md`：最终交付入口、功能清单、D-01~D-08 执行口径、文件索引、待测试/受阻项。
+- `TESTING_GUIDE.md`：非程序员的本地启动、账号、浏览器开发者工具、角色切换、上传/删除判断与常见错误说明。
+- `DEPLOYMENT.md`：本地运行、Cloudflare Workers/Assets、D1/R2、Resend secrets、迁移、域名/HTTPS、生产清理、回滚与线上检查清单。
+- `UNCONNECTED_ASSETS.md`：真实服务器、地图/瓦片、社区、交通、Wiki/设施、成员、邮件与 Cloudflare 资源待提供清单。
+- `README.md` 增加交付入口；`IMPLEMENTATION_STATUS.md` 与 `DESIGN_SYSTEM.md` 完成最终状态/阶段检查。
+
+最终文档核验：`npm run check`（142 文件，0 errors）、`npm test`（48/48）、Phase 7 最终代码上的 `npm run test:e2e`（72/72，8.5m）、`npm run check:production:local`（通过）、`wrangler deploy --dry-run`（通过）。状态收口为测试通过 161、待测试 6、受阻 1、开发中 0、未开始 5（仅额外可选加分 OPT-01~05）。
+
+交付文档没有把未提供的 Cloudflare 线上站点、真实 Resend 投递、HTTPS/Secure 实测、远程生产清理和边缘压缩写成已完成；它们分别保留在 AUTH-03/09/14、SEC-01、DEPLOY-06/07 与受阻的 DEPLOY-05。
+
+## 17. 当前结论
+
+截至 Phase 8：Vitest 48/48、Playwright 72/72、Astro/客户端 TypeScript check 0 errors、Worker 构建与部署干跑成功。  
+Phase 1–8 本地实现、综合验收与交付文档已完成；真实 Resend 投递、HTTPS/Secure Cookie、边缘压缩、远程生产清理与 Cloudflare 线上站点仍未验证。AUTH-03/09/14、SEC-01、DEPLOY-06/07 保持“待测试”，DEPLOY-05 受阻，OPT-01~05 为额外可选加分且未开始；最终口径见 `IMPLEMENTATION_STATUS.md` 与 `DELIVERY.md`。

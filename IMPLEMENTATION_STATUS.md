@@ -1,8 +1,8 @@
 # MareCraft 重构实现状态
 
-> 更新日期：2027-01-01（Asia/Shanghai）  
-> 代码基准：基于 README 提交 `cd11389fe23b7bcbc833c12994b3a9b97e1fde08`；当前分支 `phase-7-acceptance`，已有 Phase 1–2 提交 `b0d0c1f`、Phase 3 提交 `3002704`（D-01 文档补充 `a1685ee`）、Phase 4 提交 `064e457`、Phase 5 提交 `95b2319`、Phase 6 提交 `66a2925`；**Phase 7 在本阶段分支本地验收**  
-> Phase 0 已确认；**Phase 1–7 本地功能、综合验收与构建已完成；Phase 8 最终交付文档待做，线上测试站、真实邮件投递、HTTPS 与远程生产环境清理按 D-07 B 后置并如实标注**。
+> 更新日期：2027-01-02（Asia/Shanghai）  
+> 代码基准：基于 README 提交 `cd11389fe23b7bcbc833c12994b3a9b97e1fde08`；当前分支 `phase-8-delivery`，已有 Phase 1–2 提交 `b0d0c1f`、Phase 3 提交 `3002704`（D-01 文档补充 `a1685ee`）、Phase 4 提交 `064e457`、Phase 5 提交 `95b2319`、Phase 6 提交 `66a2925`、Phase 7 提交 `84cb21d`；**Phase 8 交付文档在本阶段分支收口**  
+> Phase 0 已确认；**Phase 1–8 本地功能、综合验收、构建与交付文档已完成；线上测试站、真实邮件投递、HTTPS 与远程生产环境清理按 D-07 B 后置并如实标注**。
 
 本文逐项跟踪 [`REQUIREMENTS.md`](REQUIREMENTS.md) 中的实现状态。需求或测试未实际完成时，不写成“测试通过”。外部素材/服务依赖见 [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md) 第 5、6 节。
 
@@ -18,12 +18,12 @@
 
 状态转换原则：没有实际测试证据就不能从“开发中/待测试”进入“测试通过”；测试失败时退回“开发中”或在测试报告中列明失败项。D-01~D-08 的确认结果见 `PROJECT_AUDIT.md` 6.1。
 
-## 2. 当前结论（Phase 1–7 本地验收完成）
+## 2. 当前结论（Phase 1–8 本地交付完成）
 
 - 需求/功能条目（不含过程/质量约束、额外可选加分与外部依赖）：168 项；其中 167 项标“必须”、0 项标“必须（待确认）”、1 项标“加分”（AUTH-19）。
 - 另列 5 项可选加分项（OPT），合计跟踪 173 项。
 - PROC-01~PROC-03、QUAL-01~QUAL-05 是过程/质量约束，适用于全阶段，按阶段报告/评审检查，不作为功能行赋予状态；详见 REQUIREMENTS 0.4 与 PROJECT_AUDIT 第 8 节。
-- 当前状态统计：未开始 10、开发中 1、待测试 6、测试通过 155、受阻 1。
+- 当前状态统计：未开始 5、开发中 0、待测试 6、测试通过 161、受阻 1。
 - Phase 1 已落地：Astro SSR + Cloudflare Workers adapter 骨架、D1 初始迁移、D1/R2 绑定配置、设计系统与响应式导航、主题三态、404、认证 MVP（注册/登录/退出/me/health、D1 users/sessions、PBKDF2-SHA-512、HttpOnly Cookie、服务端读角色、三个测试账号、TEST_MODE）。
 - Phase 2 已落地：最终首页骨架、服务器特色/DEMO 玩法卡、四扇入口、近期建设空状态、服务器介绍与示例横幅、A-Z 特别鸣谢（明确 DEMO）、GitHub 项目链接、空状态与待补充提示；首页/介绍/鸣谢在构建预览中不含脚本与外部 CDN。
 - Phase 3 已落地：三维度地图（主世界/下界/末地）、Leaflet `CRS.Simple` 北向上 X/Z、按视口挂载/移除瓦片、覆盖层优先清单、`/media/tiles/[id]` R2 读取与 ETag/长缓存、七类标注 CRUD API、公开/私有过滤与 404/403 权限语义、CSRF 写出校验、搜索/类别/可见性/仅我的筛选、坐标跳转/光标坐标/中心读数、列表与地图双向高亮、明确标 DEMO 的 15 张瓦片与 12 条标注种子。
@@ -31,10 +31,11 @@
 - Phase 5 已落地：6 栏目/30 个 DEMO 页面、完整页面树、面包屑、移动导航、服务端搜索、设施总表状态/关键词筛选、可点击设施分布图；严格 Markdown（禁原始 HTML、危险协议和外部图片）；admin/owner CMS（页面/栏目/导航 CRUD、安全预览、版本冲突 409、配图 PNG/JPEG/WebP/GIF≤4MB、R2 `wiki/` 前缀、旧地址 404）；新增迁移 `0002_wiki_page_order.sql` 与 7 条设施 DEMO。
 - Phase 6 已落地：账户中心；邮箱验证、重发、忘记/重置密码、改用户名/改密码与当前密码校验；验证码 10 分钟、5 次失败上限、一次性消费；登录/注册/验证/找回/重置/账户修改限流；修改/重置密码撤销其他会话；admin/owner 用户列表与角色调整（不能改自己、admin 只能管理普通用户且不能授予 owner、条件更新保留 owner）；`/admin/users` 与 `/admin/tiles` 管理台及 noindex；瓦片维度切换、统计、搜索、1024 PNG 严格校验、≤8MB、文件名坐标解析、本地预览、ETag 并发替换、R2 `tiles/uploads/` 隔离、覆盖层优先显示与删除顺序；`check:production` 与清理 `@test.local` 账号脚本。无新增数据库迁移，`email_codes`/`rate_limits` 复用初始迁移。
 - Phase 7 已落地：axe 45 个页面/主题/视口组合 0 WCAG A/AA 违规；键盘 skip link、移动菜单、reduced-motion；地图与交通 SVG 的 Chromium CDP 触屏仿真；安全头/HTML no-store/静态资产 immutable 验收；内部链接爬取 90 个 URL 无断链；登录 redirect 嵌套修复；R2 删除重试故障注入单测；Worker 重启后 D1 数据持久化验证；上传过大/类型不支持细分为 413/415；`ws` 安全 override、Astro 7.5.8；`wrangler deploy --dry-run` 通过。修复了导航品牌可访问名称、浅色对比度、交通 SVG ARIA 与地图按钮名称问题。
-- 测试通过 155 行：Phase 7 将 GEN/VIS/HOME/ROUTE/MAP/SEC/TEST 的本地可验收项与 AUTH-19、DEPLOY-01、DOC-06 更新为通过；当前未开始 10、开发中 1、待测试 6、测试通过 155、受阻 1。
-- 尚未完成且不能宣称完成：Phase 8 最终交付文档；真实 Resend 投递（AUTH-03）、HTTPS/Secure Cookie（AUTH-09、SEC-01）、生产远程清理/测试账号轮换（AUTH-14、DEPLOY-06）、HTTP 边缘压缩（DEPLOY-07）；Cloudflare 线上测试站（DEPLOY-05，D-07 B 后置）；实体触屏设备未验证，本地 HTTP 无法观察边缘压缩。
-- DOC-03 仍为“开发中”：Phase 1–7 测试已记录，最终要求—实现—测试对照与交付索引随 Phase 8 收口。
-- 已知边界：地图/标注/交通/Wiki 与瓦片种子为 DEMO；旧仓库 Wiki 正文未导入；帖图/Wiki 图浏览器缓存最长 24h；R2 删除重试已做 helper 级故障注入，未做全链路 R2 断网演练；瓦片替换即使同字节也生成新版本防 ABA；依赖审计在升级/override 后仍有 6 项构建工具链公告（4 moderate、2 high，来自 Astro 的 svgo/css-select/css-what/domutils），未使用不安全降级；真实邮件、生产远程预检、线上压缩、实体触屏与游戏服状态未验证。
+- Phase 8 已落地：[DELIVERY.md](DELIVERY.md) 交付索引、[TESTING_GUIDE.md](TESTING_GUIDE.md) 非程序员测试指南、[DEPLOYMENT.md](DEPLOYMENT.md) 运行/Cloudflare 部署与生产清理、[UNCONNECTED_ASSETS.md](UNCONNECTED_ASSETS.md) 真实素材清单；README 增加交付入口；测试报告/状态/设计系统最终收口。无新增业务代码或迁移。
+- 测试通过 161 行：Phase 7 将 GEN/VIS/HOME/ROUTE/MAP/SEC/TEST 的本地可验收项与 AUTH-19、DEPLOY-01、DOC-06 更新为通过；Phase 8 完成 DOC-01~05 与 DEPLOY-04 文档行，最终未开始 5（OPT）、开发中 0、待测试 6、测试通过 161、受阻 1。
+- 最终状态：未开始 5（仅 OPT-01~05 额外可选加分）、开发中 0、待测试 6、测试通过 161、受阻 1。Phase 8 文档完成后 DOC-01~06 均通过。 
+- 尚未完成且不能宣称完成：真实 Resend 投递（AUTH-03）、HTTPS/Secure Cookie（AUTH-09、SEC-01）、生产远程清理/测试账号轮换（AUTH-14、DEPLOY-06）、HTTP 边缘压缩（DEPLOY-07）；Cloudflare 线上测试站（DEPLOY-05，D-07 B 后置）；实体触屏设备未验证，本地 HTTP 无法观察边缘压缩。
+- 已知边界：地图/标注/交通/Wiki 与瓦片种子为 DEMO；旧仓库 Wiki 正文未导入；帖图/Wiki 图浏览器缓存最长 24h；R2 删除重试已做 helper 级故障注入，未做全链路 R2 断网演练；瓦片替换即使同字节也生成新版本防 ABA；依赖审计在升级/override 后仍有 6 项构建工具链公告（4 moderate、2 high，来自 Astro 的 svgo/css-select/css-what/domutils），未使用不安全降级；真实邮件、生产远程清理与预检、线上压缩、实体触屏与游戏服状态未验证。
 
 ## 3. 状态汇总
 
@@ -56,11 +57,11 @@
 | THANKS · 特别鸣谢 | 4 | 0 | 0 | 0 | 4 | 0 |
 | API · API 能力与数据持久化 | 9 | 0 | 0 | 0 | 9 | 0 |
 | SEC · 安全与隐私 | 7 | 0 | 0 | 1 | 6 | 0 |
-| DEPLOY · 部署与运行 | 7 | 1 | 0 | 2 | 3 | 1 |
+| DEPLOY · 部署与运行 | 7 | 0 | 0 | 2 | 4 | 1 |
 | TEST · 测试要求 | 8 | 0 | 0 | 0 | 8 | 0 |
-| DOC · 文档与交付 | 6 | 4 | 1 | 0 | 1 | 0 |
+| DOC · 文档与交付 | 6 | 0 | 0 | 0 | 6 | 0 |
 | OPT · 可选加分项 | 5 | 5 | 0 | 0 | 0 | 0 |
-| **合计** | **173** | **10** | **1** | **6** | **155** | **1** |
+| **合计** | **173** | **5** | **0** | **6** | **161** | **1** |
 
 ## 4. 逐项状态
 
@@ -300,7 +301,7 @@
 | DEPLOY-01 | 站点可在 Cloudflare 生态部署：优先采用 Workers + Workers Assets（如采用 Pages 需说明取舍），使用 D1 保存结构化数据、R2 保存媒体/瓦片。 | Phase 1；Phase 7–8 | 测试通过 | Cloudflare adapter 构建成功；`wrangler deploy --dry-run` 通过，D1/R2/ASSETS 绑定与 95 模块构建产物验证 |
 | DEPLOY-02 | 提供本地运行方式，能在无真实 Cloudflare 账号时使用本地 D1/R2 模拟完成主要流程、测试与验收。 | Phase 1；Phase 7–8 | 测试通过 | npm run preview 本地 Worker 运行通过；npm run dev 健康检查通过 |
 | DEPLOY-03 | 提供数据库迁移/初始化/测试账号/示例数据脚本；迁移可重复执行或安全处理已存在状态。 | Phase 1；Phase 7–8 | 测试通过 | 迁移与测试账号种子脚本可重复执行；干净构建测试通过 |
-| DEPLOY-04 | 提供 Cloudflare 部署说明：wrangler 配置、D1/R2 绑定、secrets、构建与部署命令、域名/HTTPS、环境变量；不把凭据写入仓库。 | Phase 1；Phase 7–8 | 未开始 | — |
+| DEPLOY-04 | 提供 Cloudflare 部署说明：wrangler 配置、D1/R2 绑定、secrets、构建与部署命令、域名/HTTPS、环境变量；不把凭据写入仓库。 | Phase 1；Phase 7–8 | 测试通过 | DEPLOYMENT.md 覆盖 wrangler、D1/R2、secrets、构建/部署、域名/HTTPS、环境变量、生产清理；无凭据入库 |
 | DEPLOY-05 | 交付时尽量提供可访问的 Cloudflare 测试站链接；若外部账号/域名未提供，必须在交付文档中列为受阻项，不能用本地截图冒充线上验证。 | Phase 1；Phase 7–8 | 受阻 | D-07 B：线上测试站后置；等待 Cloudflare 账号/域名等外部资源 |
 | DEPLOY-06 | 生产部署前关闭 `TEST_MODE`、删除或轮换测试账号/测试密码；提供检查清单或自动检查命令。 | Phase 1；Phase 7–8 | 待测试 | 已提供 check:production 与清理脚本并本地验证；远程预检与生产账号清理/轮换待 D-07 B |
 | DEPLOY-07 | 配置静态资源/媒体长缓存、合理的 HTML 缓存/隐私策略、压缩与图片懒加载；避免把整站 JS 或大依赖带到所有页面。 | Phase 1；Phase 7–8 | 待测试 | 静态资产 immutable、HTML no-store、内容页 0 JS、图片尺寸/懒加载已验；本地预览不返回 HTTP 压缩，Cloudflare 边缘压缩待线上验证 |
@@ -322,12 +323,12 @@
 
 | ID | 条目 | 阶段 | 状态 | 备注 |
 |---|---|---|---|---|
-| DOC-01 | 交付 `TESTING_GUIDE.md`，用非程序员能理解的中文说明：启动项目、访问测试站、三个测试账号、打开浏览器开发者工具、在 Network 查看请求与 HTTP 状态码、在 Application 检查 Cookie、切换账号验证权限、判断上传/编辑/删除是否成功、识别“页面正常但后端没实现”。 | Phase 0；Phase 8 | 未开始 | — |
-| DOC-02 | 提供项目运行说明与 Cloudflare 部署说明，包含命令、环境变量、D1/R2 创建与绑定、迁移、测试模式、生产清理。 | Phase 0；Phase 8 | 未开始 | — |
-| DOC-03 | 维护需求—实现—测试跟踪：`REQUIREMENTS.md`、`IMPLEMENTATION_STATUS.md`、测试报告之间可对照；状态使用规定枚举，不把未测试标为完成。 | Phase 0；Phase 8 | 开发中 | Phase 0 基线已建立；Phase 1–5 文档、需求与测试记录已更新 |
-| DOC-04 | 交付尚未接入的真实素材清单（服务器地址/版本、图片、标注、帖子、覆盖层瓦片、实际成员名单、真实 Wiki/线路授权与最新性）。 | Phase 0；Phase 8 | 未开始 | — |
-| DOC-05 | 最终交付包含：完整源码、运行说明、Cloudflare 部署说明、测试报告、`TESTING_GUIDE.md`、`REQUIREMENTS.md`、`IMPLEMENTATION_STATUS.md`、未接入素材清单；以及测试证据/截图。 | Phase 0；Phase 8 | 未开始 | — |
-| DOC-06 | 交付 `DESIGN_SYSTEM.md`：记录设计方向、色彩/排版/间距/圆角/阴影/动效 token、主题切换方案、组件体系、页面模板与响应式规则。 | Phase 0；Phase 8 | 测试通过 | 设计系统文档覆盖 token、组件、主题、模板、响应式与 Phase 1–6 检查 |
+| DOC-01 | 交付 `TESTING_GUIDE.md`，用非程序员能理解的中文说明：启动项目、访问测试站、三个测试账号、打开浏览器开发者工具、在 Network 查看请求与 HTTP 状态码、在 Application 检查 Cookie、切换账号验证权限、判断上传/编辑/删除是否成功、识别“页面正常但后端没实现”。 | Phase 0；Phase 8 | 测试通过 | TESTING_GUIDE.md：启动、三个账号、Network/Application、Cookie、角色切换、上传/编辑/删除判断与“页面正常但后端未实现”识别 |
+| DOC-02 | 提供项目运行说明与 Cloudflare 部署说明，包含命令、环境变量、D1/R2 创建与绑定、迁移、测试模式、生产清理。 | Phase 0；Phase 8 | 测试通过 | DELIVERY.md + DEPLOYMENT.md：本地运行、Cloudflare Workers/Assets、D1/R2、secrets、迁移、测试模式、域名/HTTPS、生产清理 |
+| DOC-03 | 维护需求—实现—测试跟踪：`REQUIREMENTS.md`、`IMPLEMENTATION_STATUS.md`、测试报告之间可对照；状态使用规定枚举，不把未测试标为完成。 | Phase 0；Phase 8 | 测试通过 | REQUIREMENTS、IMPLEMENTATION_STATUS、TEST_REPORT 逐项对照；最终 161 通过、6 待测试、1 受阻，状态不越级 |
+| DOC-04 | 交付尚未接入的真实素材清单（服务器地址/版本、图片、标注、帖子、覆盖层瓦片、实际成员名单、真实 Wiki/线路授权与最新性）。 | Phase 0；Phase 8 | 测试通过 | UNCONNECTED_ASSETS.md：真实服务器、地图/瓦片、社区、交通、Wiki/设施、成员、邮件与 Cloudflare 资源清单 |
+| DOC-05 | 最终交付包含：完整源码、运行说明、Cloudflare 部署说明、测试报告、`TESTING_GUIDE.md`、`REQUIREMENTS.md`、`IMPLEMENTATION_STATUS.md`、未接入素材清单；以及测试证据/截图。 | Phase 0；Phase 8 | 测试通过 | 完整源码、DELIVERY.md 交付索引、运行/部署/测试指南、测试报告、需求/状态、素材清单与 reports 截图索引 |
+| DOC-06 | 交付 `DESIGN_SYSTEM.md`：记录设计方向、色彩/排版/间距/圆角/阴影/动效 token、主题切换方案、组件体系、页面模板与响应式规则。 | Phase 0；Phase 8 | 测试通过 | DESIGN_SYSTEM.md 已覆盖 token、组件、主题、模板、响应式与 Phase 1–7 检查 |
 
 ### 4.20 OPT · 可选加分项（后续（不阻断基线））
 
@@ -359,9 +360,8 @@
 ## 6. 测试证据与文档
 
 - 现有 Phase 0 证据：对当前仓库和旧仓库的检查记录见 `PROJECT_AUDIT.md` 第 2–4 节。
-- Phase 1–7 证据：`TEST_REPORT.md` 已记录 `npm run check`（142 文件，0 errors/warnings/hints）、`npm run build`、Vitest 48/48、Playwright 72/72、`wrangler deploy --dry-run`、45 个 axe 页面/主题/视口组合 0 违规、90 个内部 URL 0 断链、Worker 重启持久化、R2 重试故障注入与触屏仿真；生产严格预检因 D1 占位值按设计失败，线上项未验证。
-- Phase 8 将把 `TEST_REPORT.md` 收口为最终报告，并补齐运行/测试/部署/素材清单。
-- `TESTING_GUIDE.md` 尚未生成（DOC-01 为“未开始”）。
+- Phase 1–8 证据：`TEST_REPORT.md` 已记录 `npm run check`（142 文件，0 errors/warnings/hints）、`npm run build`、Vitest 48/48、Playwright 72/72、`wrangler deploy --dry-run`、45 个 axe 页面/主题/视口组合 0 违规、90 个内部 URL 0 断链、Worker 重启持久化、R2 重试故障注入与触屏仿真；生产严格预检因 D1 占位值按设计失败，线上项未验证。
+- 交付文档：`DELIVERY.md`、`TESTING_GUIDE.md`、`DEPLOYMENT.md`、`UNCONNECTED_ASSETS.md`、`README.md` 交付入口、`IMPLEMENTATION_STATUS.md`、`TEST_REPORT.md`、`DESIGN_SYSTEM.md`、`REQUIREMENTS.md`、`PROJECT_AUDIT.md`。
 
 ## 7. 更新记录
 
@@ -375,3 +375,4 @@
 | 2027-01-01 | Phase 5 | 完成 6 栏目/30 页 Wiki、服务端搜索、设施筛选与可点击分布图、严格 Markdown、CMS 页面/导航/配图/安全预览与版本冲突；新增迁移与 30 页/7 设施 DEMO；新增 8 项单元与 6 项 E2E；Vitest 34/34、Playwright 40/40；WIKI/WIKIED 20 项测试通过；已本地提交到 `phase-5-wiki`。 |
 | 2027-01-01 | Phase 6 | 完成账户中心、邮箱验证/重发、忘记/重置密码、改用户名/密码、限流与会话撤销；完成用户角色管理与瓦片管理台（严格 PNG/坐标/8MB、本地预览、ETag 并发、覆盖层优先、删除确认）；新增清理与生产预检脚本；新增 11 项单元与 20 项 E2E；Vitest 45/45、Playwright 60/60；测试通过 121 行，AUTH-03/09/14/19、DEPLOY-06、MAP-05 待测试；已本地收口到 `phase-6-accounts-tiles`。 |
 | 2027-01-01 | Phase 7 | 完成 axe 无障碍、键盘/reduced-motion、触屏仿真、缓存/安全头、内部链接爬取、Worker 重启持久化、R2 重试故障注入与 413/415 上传语义；修复对比度/ARIA/可访问名称与登录 redirect 嵌套；升级 Astro 7.5.8 并 override `ws`；新增 3 项单元与 12 项 E2E；Vitest 48/48、Playwright 72/72；测试通过 155 行。 |
+| 2027-01-02 | Phase 8 | 补齐 DELIVERY/TESTING_GUIDE/DEPLOYMENT/UNCONNECTED_ASSETS，README 加入交付入口，状态收口为 161 通过、6 待测试、1 受阻、5 可选未开始；DOC-01~06 与 DEPLOY-04 完成；未新增业务代码或迁移。 |
