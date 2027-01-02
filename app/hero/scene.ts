@@ -4,9 +4,11 @@ import {
 } from 'three'
 import type { ResolvedTheme } from '#shared/theme'
 import { createField } from './pins'
-import { createLetters, landing, wordWidth } from './lettering'
+import { createLetters, introEnd, landing, wordWidth } from './lettering'
 
-export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme) {
+const stillTime = landing + 4.4
+
+export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme, onIntroEnd: () => void) {
   const style = getComputedStyle(canvas)
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false })
   const renderer = context && new WebGLRenderer({ canvas, context })
@@ -38,16 +40,12 @@ export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme) {
   const tilt = new Vector2()
   const ray = new Raycaster()
   let field: ReturnType<typeof createField>
-  let time = 0
+  let time = renderer ? 0 : stillTime
+  let introFinished = false
   let frame = 0
   let last = 0
   let visible = true
   let stillScale = 1
-
-  function drawStill() {
-    field.animate(landing + 4.4, camera.top)
-    field.drawStill(canvas, stillScale, camera.top)
-  }
 
   function setTheme(next: ResolvedTheme) {
     const dark = next === 'dark'
@@ -59,8 +57,7 @@ export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme) {
     sky.intensity = dark ? 1.58 : 1.42
     if (!field) return
     field.setPalette(style)
-    if (!renderer) drawStill()
-    else if (reduced.matches) draw(0)
+    if (!renderer || reduced.matches) draw(0)
   }
   setTheme(theme)
 
@@ -92,12 +89,11 @@ export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme) {
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
       stillScale = scale * ratio
-      drawStill()
-      return
+    } else {
+      renderer.setPixelRatio(ratio)
+      renderer.setSize(width, height, false)
+      stage.add(field.surface, field.mesh)
     }
-    renderer.setPixelRatio(ratio)
-    renderer.setSize(width, height, false)
-    stage.add(field.surface, field.mesh)
     sync()
   }
 
@@ -109,7 +105,12 @@ export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme) {
     stage.position.y = -turn * 1.2
     stage.rotation.set((-0.43 + tilt.y * 0.065) * turn, tilt.x * 0.08 * turn, 0, 'YXZ')
     field.animate(time, camera.top)
-    renderer?.render(scene, camera)
+    if (renderer) renderer.render(scene, camera)
+    else field.draw2D(canvas, stillScale, camera.top)
+    if (!introFinished && time >= introEnd) {
+      introFinished = true
+      onIntroEnd()
+    }
   }
 
   function tick(now: number) {
@@ -117,18 +118,23 @@ export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme) {
     last = now
     time += dt
     draw(dt)
-    frame = requestAnimationFrame(tick)
+    // The 2D fallback only needs an animation loop while a ripple is active.
+    frame = renderer || field.hasRipples ? requestAnimationFrame(tick) : 0
   }
 
   function sync() {
     cancelAnimationFrame(frame)
+    frame = 0
     last = 0
     if (!visible || document.hidden || !field) return
     if (reduced.matches) {
+      field.clearRipples()
       for (const letter of letters) letter.hit = -Infinity
       aim.set(0, 0)
       tilt.set(0, 0)
-      time = landing + 4.4
+      time = stillTime
+      draw(0)
+    } else if (!renderer && !field.hasRipples) {
       draw(0)
     } else {
       frame = requestAnimationFrame(tick)
@@ -139,30 +145,29 @@ export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme) {
     if (reduced.matches) return
     const box = canvas.getBoundingClientRect()
     aim.set((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2)
-    if (event.type !== 'pointerdown' || time < landing || !field) return
+    if (event.type !== 'pointerdown' || event.button !== 0 || !field) return
     ray.setFromCamera(aim, camera)
     field.tap(ray, time)
+    if (!frame) sync()
   }
 
   const resetAim = () => aim.set(0, 0)
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
-  const visibility = renderer && new IntersectionObserver(entries => {
+  const visibility = new IntersectionObserver(entries => {
     visible = entries[0]!.isIntersecting
     sync()
   })
-  if (visibility) {
-    visibility.observe(canvas)
-    document.addEventListener('visibilitychange', sync)
-    reduced.addEventListener('change', sync)
-    canvas.addEventListener('pointermove', point)
-    canvas.addEventListener('pointerdown', point)
-    canvas.addEventListener('pointerleave', resetAim)
-  }
+  visibility.observe(canvas)
+  document.addEventListener('visibilitychange', sync)
+  reduced.addEventListener('change', sync)
+  canvas.addEventListener('pointermove', point)
+  canvas.addEventListener('pointerdown', point)
+  canvas.addEventListener('pointerleave', resetAim)
 
   function dispose() {
     observer.disconnect()
-    visibility?.disconnect()
+    visibility.disconnect()
     cancelAnimationFrame(frame)
     document.removeEventListener('visibilitychange', sync)
     reduced.removeEventListener('change', sync)

@@ -1,4 +1,5 @@
 <template>
+  <NuxtLoadingIndicator color="var(--td-brand-color)" error-color="var(--td-error-color)" :throttle="0" />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>

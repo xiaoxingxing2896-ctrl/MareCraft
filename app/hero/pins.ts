@@ -13,6 +13,10 @@ const radius = 0.46
 const sides = 8
 const rim = new Color('#f8eadd')
 const foot = new Color('#875952')
+const rippleDuration = 1.25
+const crestWidth = 2.4
+const echoSpacing = 6
+const echoWidth = 2
 
 function pinGeometry() {
   const positions: number[] = []
@@ -140,6 +144,7 @@ export function createField(width: number, height: number, letters: Letter[]) {
   const owners = new Int8Array(cols * rows)
   const matrix = new Matrix4()
   const tint = new Color()
+  const ripples: { x: number, y: number, start: number }[] = []
   function raise(cell: number, x: number, y: number, height: number, color: Color, owner: number) {
     let slot = slots[cell]!
     if (slot < 0) {
@@ -151,9 +156,40 @@ export function createField(width: number, height: number, letters: Letter[]) {
     mesh.setColorAt(slot, color)
   }
 
+  function animateRipples(time: number) {
+    while (ripples.length && time - ripples[0]!.start >= rippleDuration) ripples.shift()
+    for (const ripple of ripples) {
+      const age = time - ripple.start
+      const front = age * 34
+      const fade = 1 - MathUtils.smoothstep(age, 0, rippleDuration)
+      const reach = front + crestWidth
+      // A softer second crest follows the leading ring. Only lift pins inside the wave bands.
+      visit(ripple.x, ripple.y, reach, reach, (cell, x, y) => {
+        const dx = x - ripple.x
+        const dy = y - ripple.y
+        const offset = front - Math.sqrt(dx * dx + dy * dy)
+        if (offset < -crestWidth || offset > echoSpacing + echoWidth) return
+        const crest = 1 - MathUtils.smoothstep(Math.abs(offset), 0, crestWidth)
+        const echo = 1 - MathUtils.smoothstep(Math.abs(offset - echoSpacing), 0, echoWidth)
+        const strength = fade * (crest + echo * 0.46)
+        if (strength < 0.035) return
+        const height = strength * 3.5
+        const slot = slots[cell]!
+        // Keep the higher of two waves where rings overlap. The Z scale stores pin height.
+        if (slot >= 0) {
+          mesh.getMatrixAt(slot, matrix)
+          if (matrix.elements[10] >= height) return
+        }
+        tint.copy(colors.cap).lerp(colors.leaf, strength)
+        raise(cell, x, y, height, tint, -1)
+      })
+    }
+  }
+
   function animate(time: number, top: number) {
     slots.fill(-1)
     mesh.count = 0
+    animateRipples(time)
     const reveal = MathUtils.smoothstep(time - landing, -0.4, 0.6)
     for (const { cell, x, y, seed, strength } of highlights) {
       const glint = strength
@@ -182,14 +218,21 @@ export function createField(width: number, height: number, letters: Letter[]) {
   }
 
   function tap(ray: Raycaster, time: number) {
+    const hit = ray.intersectObject(surface)[0]
+    if (hit) {
+      const { x, y } = surface.worldToLocal(hit.point)
+      if (ripples.length >= 4) ripples.shift()
+      ripples.push({ x, y, start: time })
+    }
+    if (time < landing) return
     const id = ray.intersectObject(mesh)[0]?.instanceId
     if (id === undefined) return
     const letter = letters[owners[id]!]
     if (letter) letter.hit = time
   }
 
-  // The static 2D fallback reads the same cells as WebGL, including their colours.
-  function drawStill(canvas: HTMLCanvasElement, scale: number, top: number) {
+  // The 2D fallback reads the same cells as WebGL, including their colours.
+  function draw2D(canvas: HTMLCanvasElement, scale: number, top: number) {
     const ctx = canvas.getContext('2d')!
     const tile = surface.material.map!.image as HTMLCanvasElement
     const pattern = ctx.createPattern(tile, 'repeat')!
@@ -219,5 +262,13 @@ export function createField(width: number, height: number, letters: Letter[]) {
     mesh.material.dispose()
     mesh.dispose()
   }
-  return { surface, mesh, setPalette, animate, tap, drawStill, dispose }
+  return {
+    surface, mesh, setPalette, animate, tap, draw2D, dispose,
+    get hasRipples() {
+      return ripples.length > 0
+    },
+    clearRipples() {
+      ripples.length = 0
+    }
+  }
 }

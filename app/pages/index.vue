@@ -6,22 +6,27 @@
         <tspan fill="var(--hero-brick)">Mare</tspan><tspan fill="var(--hero-sage)">Craft</tspan>
       </text>
     </svg>
-    <h1 class="site-hero__title">探索 MareCraft 的世界</h1>
+    <h1 class="site-hero__title" :class="{ 'site-hero__title--visible': introFinished }">探索 MareCraft 的世界</h1>
   </section>
 </template>
 
 <script setup lang="ts">
 const canvas = useTemplateRef('canvas')
 const fallback = ref(false)
+const introFinished = ref(false)
 const { resolvedTheme } = useSiteTheme()
 
 let hero: ReturnType<typeof import('~/hero/scene').mountHero> | undefined
+function showTitle() {
+  introFinished.value = true
+}
 onMounted(async () => {
   try {
     const { mountHero } = await import('~/hero/scene')
-    if (canvas.value) hero = mountHero(canvas.value, resolvedTheme.value)
+    if (canvas.value) hero = mountHero(canvas.value, resolvedTheme.value, showTitle)
   } catch {
     fallback.value = true
+    showTitle()
   }
 })
 watch(resolvedTheme, theme => hero?.setTheme(theme), { flush: 'post' })
@@ -79,6 +84,22 @@ useSeoMeta({
   line-height: 1.2;
   letter-spacing: -0.025em;
   pointer-events: none;
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 600ms ease-out,
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.site-hero__title--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .site-hero__title {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 @media (max-aspect-ratio: 9/10) {
   .site-hero {

@@ -6,6 +6,10 @@ const start = 0.42
 const stagger = 0.078
 const flight = 0.76
 export const landing = start + flight + (word.length - 1) * stagger
+const sweepStart = landing + 0.52
+const sweepSkew = 0.48
+const glowRadius = 0.63
+export const introEnd = sweepStart + 1 + glowRadius
 
 // Each key gives time in seconds, horizontal spread, vertical lift and apparent size.
 const path: [number, number, number, number][] = [
@@ -84,17 +88,19 @@ export function animateLetter(letter: Letter, time: number, top: number, color: 
   const { ink } = letter
   ink.copy(spectrum[n]!).lerp(spectrum[n + 1]!, hue - n)
   ink.lerp(color, MathUtils.smoothstep(age, 0.62, 0.86))
-  const front = time - landing - 0.52
+  const front = time - sweepStart
   const flash = Math.max(0, 1 - sinceHit * 2.5)
 
   // Project each fixed grid centre back into the current glyph, including during flight.
   const { data, width, height: rows } = letter.mask
+  // The diagonal sweep crosses the full word in one second, then its glow fades out.
+  const span = wordWidth + rows * letter.unit * sweepSkew
   function sample(px: number, py: number, pixel: Color) {
     const u = Math.floor((px - x + halfWidth) / unit)
     const v = Math.floor((y + halfHeight - py) / unit)
     if (u < 0 || u >= width || v < 0 || v >= rows || data[(v * width + u) * 4 + 3]! < 128) return
-    const d = Math.abs(front - 0.5 - (px - py * 0.48) / wordWidth)
-    const glow = 1 - MathUtils.smoothstep(d, 0, 0.63)
+    const d = Math.abs(front - 0.5 - (px - py * sweepSkew) / span)
+    const glow = 1 - MathUtils.smoothstep(d, 0, glowRadius)
     const glint = 1 - MathUtils.smoothstep(d, 0.025, 0.085)
     return pixel.copy(ink).lerp(peach, Math.max(glow * 0.75, flash)).lerp(cream, glint * 0.85)
   }

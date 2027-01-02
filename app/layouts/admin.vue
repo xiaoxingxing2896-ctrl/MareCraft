@@ -1,7 +1,6 @@
 <template>
   <div class="admin-shell" @keydown.esc="closeDrawer">
     <NuxtRouteAnnouncer />
-    <NuxtLoadingIndicator color="var(--td-brand-color)" :height="3" :throttle="0" />
     <header class="admin-bar">
       <t-button
         v-if="isAdmin"
