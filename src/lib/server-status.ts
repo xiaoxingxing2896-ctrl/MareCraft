@@ -10,6 +10,7 @@ export interface ServerNodeStatus {
   latencyMs: number | null;
   playersOnline: number | null;
   playersMax: number | null;
+  playersSample: string[];
 }
 
 export interface ServerStatusSnapshot {
@@ -18,6 +19,7 @@ export interface ServerStatusSnapshot {
   playersOnline: number | null;
   playersMax: number | null;
   playersRegion: string | null;
+  playersSample: string[];
 }
 
 interface ResolvedNode {
@@ -41,6 +43,7 @@ interface RainStatusResponse {
   latency_ms?: number | null;
   players_online?: number | null;
   players_max?: number | null;
+  players_sample?: Array<{ name?: string } | string> | null;
   message?: string;
 }
 
@@ -139,6 +142,15 @@ async function resolveNode(host: string): Promise<ResolvedNode | null> {
   return value;
 }
 
+function normalizePlayers(sample: RainStatusResponse['players_sample']): string[] {
+  if (!Array.isArray(sample)) return [];
+  return sample
+    .map((player) => (typeof player === 'string' ? player : player?.name ?? ''))
+    .map((name) => name.trim().slice(0, 40))
+    .filter((name) => name.length > 0)
+    .slice(0, 20);
+}
+
 async function queryNode(node: (typeof site.server.addresses)[number]): Promise<ServerNodeStatus> {
   const base: ServerNodeStatus = {
     region: node.region,
@@ -148,6 +160,7 @@ async function queryNode(node: (typeof site.server.addresses)[number]): Promise<
     latencyMs: null,
     playersOnline: null,
     playersMax: null,
+    playersSample: [],
   };
   const resolved = await resolveNode(node.host);
   if (!resolved) {
@@ -185,6 +198,7 @@ async function queryNode(node: (typeof site.server.addresses)[number]): Promise<
           : null,
       playersMax:
         typeof data.players_max === 'number' && Number.isFinite(data.players_max) ? data.players_max : null,
+      playersSample: normalizePlayers(data.players_sample),
     };
   } catch {
     return base;
@@ -202,6 +216,7 @@ async function buildSnapshot(): Promise<ServerStatusSnapshot> {
     playersOnline: playersNode?.playersOnline ?? null,
     playersMax: playersNode?.playersMax ?? null,
     playersRegion: playersNode?.region ?? null,
+    playersSample: playersNode?.playersSample ?? [],
   };
 }
 
@@ -224,6 +239,7 @@ export async function getServerStatus(): Promise<ServerStatusSnapshot> {
         latencyMs: null,
         playersOnline: null,
         playersMax: null,
+        playersSample: [],
       }));
       return {
         checkedAt: new Date().toISOString(),
@@ -231,6 +247,7 @@ export async function getServerStatus(): Promise<ServerStatusSnapshot> {
         playersOnline: null,
         playersMax: null,
         playersRegion: null,
+        playersSample: [],
       };
     })
     .finally(() => {

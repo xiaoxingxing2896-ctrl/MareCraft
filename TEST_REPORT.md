@@ -452,6 +452,7 @@ Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交�
 - 首页右侧展示 5 个节点的状态/延迟与单独的在线人数，不展示服务器地址、版本或 Mod 链接；关于页展示 5 个地区地址、版本、6 个中文 Modrinth 链接与香港 20:00 开放备注，点击地址后剪贴板写入对应域名并显示「已复制」。
 - 首页与 `/thanks` 保持 0 JS；关于页仅加载同源 `/_astro/` 复制地址小脚本，无内联脚本与外部 CDN。
 - Wiki 编辑器验证：工具栏 21 个按钮全部为纯 SVG 图标（无可见文字）、均带 `title` 与 `aria-label`；工具栏把选区包成粗体/链接、行首插入 Markdown 标题；行号、字数统计随输入更新；实时预览转义 `<script>` 并过滤 `javascript:` 链接；分栏/源码/预览切换、全屏/Esc、帮助面板与滚动同步开关可用；后续创建、上传/删除配图流程不变。
+- OPT-01 验证：首页服务器状态卡内 `<details>` 可用键盘展开，在线玩家样本按可见玩家 / 匿名玩家 × N 分组，最多 20 人；无样本时显示说明；首页保持 0 JS；portal.ui 与 axe 无障碍回归通过。
 
 视觉证据（本机，不进入 Git）：`reports/redesign/home-light.png`、`reports/redesign/home-dark.png`、`reports/redesign/home-mobile-light.png`、`reports/redesign/about-dark.png`、`reports/redesign/about-mobile-light.png`、`reports/redesign/wiki-dark.png`、`reports/redesign/wiki-editor-light.png`、`reports/redesign/map-dark.png`、`reports/redesign/account-dark.png`。
 
@@ -460,4 +461,4 @@ Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交�
 ## 18. 当前结论
 
 截至 Gale 视觉改版：Vitest 48/48、Playwright 73/73、Astro/客户端 TypeScript check 0 errors、Worker 构建与部署干跑成功。  
-Phase 1–8 本地实现、综合验收与交付文档已完成；真实 Resend 投递、HTTPS/Secure Cookie、边缘压缩、远程生产清理与 Cloudflare 线上站点仍未验证。AUTH-03/09/14、SEC-01、DEPLOY-06/07 保持“待测试”，DEPLOY-05 受阻，OPT-01~05 为额外可选加分且未开始；最终口径见 `IMPLEMENTATION_STATUS.md` 与 `DELIVERY.md`。
+Phase 1–8 本地实现、综合验收与交付文档已完成；真实 Resend 投递、HTTPS/Secure Cookie、边缘压缩、远程生产清理与 Cloudflare 线上站点仍未验证。AUTH-03/09/14、SEC-01、DEPLOY-06/07 保持“待测试”，DEPLOY-05 受阻，OPT-01 在线玩家列表已完成，OPT-02~05 为额外可选加分且未开始；最终口径见 `IMPLEMENTATION_STATUS.md` 与 `DELIVERY.md`。

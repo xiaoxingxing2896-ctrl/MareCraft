@@ -27,6 +27,10 @@ test.describe('Phase 2 portal pages', () => {
     await expect(page.locator('.home-info')).toContainText('当前在线人数');
     await expect(page.locator('.server-status-ping')).toHaveCount(5);
     await expect(page.locator('.server-status-footer')).toContainText('/ 5 节点在线');
+    await expect(page.locator('.server-status-players summary')).toContainText('在线玩家');
+    await page.locator('.server-status-players summary').click();
+    await expect(page.locator('.server-status-players')).toHaveAttribute('open', '');
+    await expect(page.locator('.server-status-players')).toContainText('样本来自服务器状态查询');
     await expect(page.locator('.home-info .mod-chip')).toHaveCount(0);
     await expect(page.locator('.home-info')).not.toContainText('26.2 Fabric');
     await expect(page.getByRole('link', { name: '查看地图' })).toHaveAttribute('href', '/map');

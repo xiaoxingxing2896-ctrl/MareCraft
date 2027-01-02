@@ -697,6 +697,59 @@ body {
   font-size: 0.6rem;
 }
 
+.server-status-players {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.server-status-players summary {
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.server-status-players summary:hover,
+.server-status-players summary:focus-visible {
+  color: var(--brand);
+}
+
+.server-status-player-groups {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.4rem;
+}
+
+.server-status-group-label {
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.server-status-player-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.server-status-player-list li {
+  padding: 0.18rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  overflow-wrap: anywhere;
+}
+
+.server-status-anonymous {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
 .info-list > .info-list-stack {
   flex-direction: column;
   gap: 0.45rem;

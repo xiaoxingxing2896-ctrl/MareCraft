@@ -47,6 +47,9 @@ const statusCheckedAt = new Intl.DateTimeFormat('zh-CN', {
   hour12: false,
   timeZone: 'Asia/Shanghai',
 }).format(new Date(serverStatus.checkedAt));
+const samplePlayers = serverStatus.playersSample;
+const namedPlayers = samplePlayers.filter((name) => !/^anonymous player$/i.test(name));
+const anonymousPlayerCount = samplePlayers.length - namedPlayers.length;
 ---
 
 <BaseLayout title="首页">
@@ -181,6 +184,32 @@ const statusCheckedAt = new Intl.DateTimeFormat('zh-CN', {
                 </li>
               ))}
             </ul>
+            <details class="server-status-players">
+              <summary>在线玩家{samplePlayers.length > 0 ? `（样本 ${samplePlayers.length} 人）` : ''}</summary>
+              {
+                samplePlayers.length > 0 ? (
+                  <div class="server-status-player-groups">
+                    {namedPlayers.length > 0 && (
+                      <div class="server-status-player-group">
+                        <span class="server-status-group-label">可见玩家</span>
+                        <ul class="server-status-player-list">
+                          {namedPlayers.map((name) => <li>{name}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                    {anonymousPlayerCount > 0 && (
+                      <div class="server-status-player-group">
+                        <span class="server-status-group-label">匿名玩家</span>
+                        <p class="server-status-anonymous">匿名玩家 × {anonymousPlayerCount}</p>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p class="server-status-note">服务器没有公开玩家样本，或当前在线人数为 0。</p>
+                )
+              }
+              <p class="server-status-note">样本来自服务器状态查询，最多 20 人；在线人数以单独统计为准。</p>
+            </details>
             <div class="server-status-footer">
               <span class="status-pill">{onlineNodes} / 5 节点在线</span>
               <span class="server-status-time">更新于 {statusCheckedAt}</span>
