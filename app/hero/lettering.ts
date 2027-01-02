@@ -29,8 +29,6 @@ const spectrum = [
   '#fffaf2', '#efd2bd', '#dba393', '#c97062', '#ad4e45',
   '#e1a175', '#e3ca91', '#c7cf92', '#aec386', '#91ac6c'
 ].map(hex => new Color(hex))
-export const brick = new Color('#ad5049')
-export const sage = new Color('#7d9863')
 const peach = new Color('#edb49a')
 const cream = new Color('#fff3cb')
 
@@ -59,14 +57,14 @@ export function createLetters() {
     const mask = context.getImageData(left, 0, glyph.width, canvas.height)
     const x = (left + glyph.width / 2 - width / 2) * unit
     left += glyph.width + gap
-    const color = index < word.indexOf('C') ? brick : sage
-    return { mask, x, unit, color, ink: new Color(), delay: start + stagger * index, hit: -Infinity }
+    const tone: 'brick' | 'sage' = index < word.indexOf('C') ? 'brick' : 'sage'
+    return { mask, x, unit, tone, ink: new Color(), delay: start + stagger * index, hit: -Infinity }
   })
 }
 
 export type Letter = ReturnType<typeof createLetters>[number]
 
-export function animateLetter(letter: Letter, time: number, top: number) {
+export function animateLetter(letter: Letter, time: number, top: number, color: Color) {
   const age = time - letter.delay
   if (age < 0) return
   const key = arc.evaluate(age)
@@ -85,7 +83,7 @@ export function animateLetter(letter: Letter, time: number, top: number) {
   const n = Math.min(Math.floor(hue), spectrum.length - 2)
   const { ink } = letter
   ink.copy(spectrum[n]!).lerp(spectrum[n + 1]!, hue - n)
-  ink.lerp(letter.color, MathUtils.smoothstep(age, 0.62, 0.86))
+  ink.lerp(color, MathUtils.smoothstep(age, 0.62, 0.86))
   const front = time - landing - 0.52
   const flash = Math.max(0, 1 - sinceHit * 2.5)
 

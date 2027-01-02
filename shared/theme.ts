@@ -10,6 +10,8 @@ export function resolveTheme(preference: ThemePreference, systemDark: boolean): 
 }
 
 function initializeTheme(cookieName: string) {
+  // The inline script is serialized by the SSR build before it runs in the browser.
+  const { document } = globalThis
   let preference = 'system'
   try {
     const cookie = document.cookie.split(';').find(item => item.trim().startsWith(cookieName + '='))
@@ -17,7 +19,7 @@ function initializeTheme(cookieName: string) {
     if (value === 'light' || value === 'dark') preference = value
   } catch {}
   const dark =
-    preference === 'dark' || (preference === 'system' && window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+    preference === 'dark' || (preference === 'system' && globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches)
   const theme = dark ? 'dark' : 'light'
   document.documentElement.setAttribute('theme-mode', theme)
   document.documentElement.style.colorScheme = theme

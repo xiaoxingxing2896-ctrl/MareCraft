@@ -3,6 +3,10 @@
   --ink: var(--td-text-color-primary);
   --paper: #fff;
   --hero-surface: #fffefa;
+  --hero-ground: #e9eddf;
+  --hero-brick: #ad5049;
+  --hero-sage: #7d9863;
+  --hero-leaf: #b5c699;
   --hero-ink: #2c3135;
   --page-content-width: 1280px;
   --page-gutter: clamp(16px, 3vw, 40px);
@@ -18,6 +22,12 @@
 :root[theme-mode='dark'] {
   color-scheme: dark;
   --paper: var(--td-bg-color-page);
+  --hero-surface: #252c35;
+  --hero-ground: #191e26;
+  --hero-brick: #f18777;
+  --hero-sage: #aad485;
+  --hero-leaf: #739991;
+  --hero-ink: #edf1ed;
 }
 
 * {

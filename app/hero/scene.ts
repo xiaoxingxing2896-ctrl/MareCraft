@@ -2,14 +2,15 @@ import {
   DirectionalLight, Group, HemisphereLight, MathUtils, OrthographicCamera,
   BasicShadowMap, Raycaster, Scene, Vector2, WebGLRenderer
 } from 'three'
+import type { ResolvedTheme } from '#shared/theme'
 import { createField } from './pins'
 import { createLetters, landing, wordWidth } from './lettering'
 
-export function mountHero(canvas: HTMLCanvasElement) {
+export function mountHero(canvas: HTMLCanvasElement, theme: ResolvedTheme) {
+  const style = getComputedStyle(canvas)
   const context = canvas.getContext('webgl2', { antialias: true, alpha: false })
   const renderer = context && new WebGLRenderer({ canvas, context })
   if (renderer) {
-    renderer.setClearColor('#fff')
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = BasicShadowMap
   }
@@ -19,7 +20,7 @@ export function mountHero(canvas: HTMLCanvasElement) {
   camera.updateMatrixWorld()
   const scene = new Scene()
   const stage = new Group()
-  const sun = new DirectionalLight('#fff', 2)
+  const sun = new DirectionalLight()
   sun.position.set(-45, 64, 105)
   sun.castShadow = true
   sun.shadow.mapSize.set(1024, 512)
@@ -27,7 +28,7 @@ export function mountHero(canvas: HTMLCanvasElement) {
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.0005
   sun.shadow.normalBias = 0.08
-  const sky = new HemisphereLight('#fffdf8', '#e4ddd3', 1.42)
+  const sky = new HemisphereLight()
   sky.position.set(0, 0, 1)
   scene.add(stage, sky, sun)
   const letters = createLetters()
@@ -41,6 +42,27 @@ export function mountHero(canvas: HTMLCanvasElement) {
   let frame = 0
   let last = 0
   let visible = true
+  let stillScale = 1
+
+  function drawStill() {
+    field.animate(landing + 4.4, camera.top)
+    field.drawStill(canvas, stillScale, camera.top)
+  }
+
+  function setTheme(next: ResolvedTheme) {
+    const dark = next === 'dark'
+    renderer?.setClearColor(style.getPropertyValue('--hero-ground').trim())
+    sun.color.set(dark ? '#fff4e8' : '#fff')
+    sun.intensity = dark ? 1.85 : 2
+    sky.color.set(dark ? '#e3edff' : '#fffdf8')
+    sky.groundColor.set(dark ? '#b1c2e4' : '#e4ddd3')
+    sky.intensity = dark ? 1.58 : 1.42
+    if (!field) return
+    field.setPalette(style)
+    if (!renderer) drawStill()
+    else if (reduced.matches) draw(0)
+  }
+  setTheme(theme)
 
   function resize() {
     const width = canvas.clientWidth
@@ -52,7 +74,7 @@ export function mountHero(canvas: HTMLCanvasElement) {
     const viewHeight = height / scale
     camera.left = -viewWidth / 2
     camera.right = viewWidth / 2
-    const wordCenter = parseFloat(getComputedStyle(canvas).getPropertyValue('--word-center')) / 100
+    const wordCenter = parseFloat(style.getPropertyValue('--word-center')) / 100
     camera.top = viewHeight * wordCenter
     camera.bottom = camera.top - viewHeight
     camera.updateProjectionMatrix()
@@ -65,11 +87,12 @@ export function mountHero(canvas: HTMLCanvasElement) {
       Math.max(camera.top, -camera.bottom) * 2.4 + viewWidth * 0.16,
       letters
     )
+    field.setPalette(style)
     if (!renderer) {
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
-      field.animate(landing + 4.4, camera.top)
-      field.drawStill(canvas, scale * ratio, camera.top)
+      stillScale = scale * ratio
+      drawStill()
       return
     }
     renderer.setPixelRatio(ratio)
@@ -124,26 +147,22 @@ export function mountHero(canvas: HTMLCanvasElement) {
   const resetAim = () => aim.set(0, 0)
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
-  if (!renderer) {
-    return () => {
-      observer.disconnect()
-      field?.dispose()
-    }
-  }
-  const visibility = new IntersectionObserver(entries => {
+  const visibility = renderer && new IntersectionObserver(entries => {
     visible = entries[0]!.isIntersecting
     sync()
   })
-  visibility.observe(canvas)
-  document.addEventListener('visibilitychange', sync)
-  reduced.addEventListener('change', sync)
-  canvas.addEventListener('pointermove', point)
-  canvas.addEventListener('pointerdown', point)
-  canvas.addEventListener('pointerleave', resetAim)
+  if (visibility) {
+    visibility.observe(canvas)
+    document.addEventListener('visibilitychange', sync)
+    reduced.addEventListener('change', sync)
+    canvas.addEventListener('pointermove', point)
+    canvas.addEventListener('pointerdown', point)
+    canvas.addEventListener('pointerleave', resetAim)
+  }
 
-  return () => {
+  function dispose() {
     observer.disconnect()
-    visibility.disconnect()
+    visibility?.disconnect()
     cancelAnimationFrame(frame)
     document.removeEventListener('visibilitychange', sync)
     reduced.removeEventListener('change', sync)
@@ -152,6 +171,7 @@ export function mountHero(canvas: HTMLCanvasElement) {
     canvas.removeEventListener('pointerleave', resetAim)
     field?.dispose()
     sun.dispose()
-    renderer.dispose()
+    renderer?.dispose()
   }
+  return { setTheme, dispose }
 }

@@ -3,7 +3,7 @@ import {
   MathUtils, Matrix4, Mesh, MeshLambertMaterial, PlaneGeometry, RepeatWrapping, Sphere,
   SRGBColorSpace, Vector3, type Raycaster
 } from 'three'
-import { animateLetter, brick, landing, sage, wordWidth, type Letter } from './lettering'
+import { animateLetter, landing, wordWidth, type Letter } from './lettering'
 
 // One staggered lattice for the surface, letters and scattered highlights.
 const pitch = Math.sqrt(3) / 2
@@ -11,8 +11,6 @@ const step = 0.64
 const dx = pitch * step
 const radius = 0.46
 const sides = 8
-const white = new Color('#fffefa')
-const leaf = new Color('#b5c699')
 const rim = new Color('#f8eadd')
 const foot = new Color('#875952')
 
@@ -45,15 +43,13 @@ const columnX = (col: number) => (col + 0.5) * dx
 const rowY = (col: number, row: number) => (row + 0.75 - (col & 1) * 0.5) * step
 
 // Zero-height pins use a repeating two-column tile with exactly the same centres and caps.
-function flatField(cols: number, rows: number) {
-  const tile = document.createElement('canvas')
-  tile.width = 112
-  tile.height = 64
+function paintTile(tile: HTMLCanvasElement, ground: string, cap: Color) {
   const ctx = tile.getContext('2d')!
-  ctx.fillStyle = '#e9eddf'
+  ctx.resetTransform()
+  ctx.fillStyle = ground
   ctx.fillRect(0, 0, tile.width, tile.height)
   ctx.setTransform(tile.width / (2 * dx), 0, 0, -tile.height / step, 0, tile.height)
-  ctx.fillStyle = white.getStyle()
+  ctx.fillStyle = cap.getStyle()
   for (let col = 0; col < 2; col++) {
     for (let row = -1; row <= 1; row++) {
       ctx.beginPath()
@@ -64,6 +60,12 @@ function flatField(cols: number, rows: number) {
       ctx.fill()
     }
   }
+}
+
+function flatField(cols: number, rows: number) {
+  const tile = document.createElement('canvas')
+  tile.width = 112
+  tile.height = 64
   const map = new CanvasTexture(tile)
   map.colorSpace = SRGBColorSpace
   map.wrapS = map.wrapT = RepeatWrapping
@@ -82,11 +84,23 @@ export function createField(width: number, height: number, letters: Letter[]) {
   const cols = Math.ceil(width / (dx * 4)) * 4
   const rows = Math.ceil(height / (step * 2)) * 2
   const surface = flatField(cols, rows)
+  const colors = { brick: new Color(), sage: new Color(), leaf: new Color(), cap: new Color() }
+  function setPalette(style: CSSStyleDeclaration) {
+    const value = (name: string) => style.getPropertyValue('--hero-' + name).trim()
+    colors.brick.setStyle(value('brick'))
+    colors.sage.setStyle(value('sage'))
+    colors.leaf.setStyle(value('leaf'))
+    colors.cap.setStyle(value('surface'))
+    const texture = surface.material.map!
+    paintTile(texture.image as HTMLCanvasElement, value('ground'), colors.cap)
+    texture.needsUpdate = true
+  }
+
   const mesh = new InstancedMesh(pinGeometry(), new MeshLambertMaterial({ vertexColors: true }), cols * rows)
   mesh.boundingSphere = new Sphere(new Vector3(), Math.hypot(width, height))
   mesh.castShadow = true
   mesh.instanceMatrix.setUsage(DynamicDrawUsage)
-  mesh.setColorAt(0, white)
+  mesh.setColorAt(0, colors.cap)
   mesh.instanceColor!.setUsage(DynamicDrawUsage)
 
   function visit(
@@ -147,12 +161,12 @@ export function createField(width: number, height: number, letters: Letter[]) {
         : Math.max(0, Math.sin(time * 2 + seed * 1400) - 0.5) * 1.6
       const energy = glint * reveal
       if (energy < 0.045) continue
-      tint.copy(white).lerp(leaf, Math.min(1, energy * 1.4))
-      if (energy > 0.55) tint.lerp(x < 0 ? brick : sage, Math.min(1, (energy - 0.55) * 1.5))
+      tint.copy(colors.cap).lerp(colors.leaf, Math.min(1, energy * 1.4))
+      if (energy > 0.55) tint.lerp(x < 0 ? colors.brick : colors.sage, Math.min(1, (energy - 0.55) * 1.5))
       raise(cell, x, y, energy * (4.25 + seed), tint, -1)
     }
     letters.forEach((letter, index) => {
-      const glyph = animateLetter(letter, time, top)
+      const glyph = animateLetter(letter, time, top, colors[letter.tone])
       if (!glyph) return
       visit(glyph.x, glyph.y, glyph.halfWidth, glyph.halfHeight, (cell, x, y) => {
         const color = glyph.sample(x, y, tint)
@@ -205,5 +219,5 @@ export function createField(width: number, height: number, letters: Letter[]) {
     mesh.material.dispose()
     mesh.dispose()
   }
-  return { surface, mesh, animate, tap, drawStill, dispose }
+  return { surface, mesh, setPalette, animate, tap, drawStill, dispose }
 }

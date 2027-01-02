@@ -1,0 +1,11 @@
+export default defineEventHandler(event => {
+  if (terrainSource() !== 'local') fail('当前未使用本地地形', 404)
+  const row = getDb()
+    .prepare('SELECT image FROM terrain_tiles WHERE id=?')
+    .get(getRouterParam(event, 'id') || '')
+  if (!row) fail('地形瓦片不存在', 404)
+  setHeader(event, 'Content-Type', 'image/png')
+  setHeader(event, 'X-Content-Type-Options', 'nosniff')
+  setHeader(event, 'Cache-Control', 'private, max-age=3600')
+  return Buffer.from(row.image as Uint8Array)
+})

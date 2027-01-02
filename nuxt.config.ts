@@ -1,15 +1,18 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  nitro: { externals: { external: ['node:sqlite'] } },
   css: [
     'tdesign-vue-next/es/style/index.css',
     'tdesign-icons-vue-next/esm/style/index.css',
-    '~/assets/css/main.css'
+    '~/assets/css/main.css',
+    '~/assets/css/console.css',
+    '~/assets/css/wiki-prose.css'
   ],
   build: {
     transpile: [
-      ({ isClient }) => (isClient ? undefined : 'tdesign-vue-next'),
-      ({ isClient }) => (isClient ? undefined : 'tdesign-icons-vue-next')
+      ({ isClient }) => (isClient ? false : 'tdesign-vue-next'),
+      ({ isClient }) => (isClient ? false : 'tdesign-icons-vue-next')
     ]
   },
   vite: {

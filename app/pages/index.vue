@@ -3,7 +3,7 @@
     <canvas ref="canvas" class="site-hero__field" aria-hidden="true" />
     <svg v-if="fallback" class="site-hero__word" viewBox="0 0 540 120" aria-hidden="true">
       <text x="270" y="94" text-anchor="middle" textLength="534" lengthAdjust="spacingAndGlyphs">
-        <tspan fill="#ad5049">Mare</tspan><tspan fill="#7d9863">Craft</tspan>
+        <tspan fill="var(--hero-brick)">Mare</tspan><tspan fill="var(--hero-sage)">Craft</tspan>
       </text>
     </svg>
     <h1 class="site-hero__title">探索 MareCraft 的世界</h1>
@@ -13,17 +13,19 @@
 <script setup lang="ts">
 const canvas = useTemplateRef('canvas')
 const fallback = ref(false)
+const { resolvedTheme } = useSiteTheme()
 
-let dispose: (() => void) | undefined
+let hero: ReturnType<typeof import('~/hero/scene').mountHero> | undefined
 onMounted(async () => {
   try {
     const { mountHero } = await import('~/hero/scene')
-    if (canvas.value) dispose = mountHero(canvas.value)
+    if (canvas.value) hero = mountHero(canvas.value, resolvedTheme.value)
   } catch {
     fallback.value = true
   }
 })
-onBeforeUnmount(() => dispose?.())
+watch(resolvedTheme, theme => hero?.setTheme(theme), { flush: 'post' })
+onBeforeUnmount(() => hero?.dispose())
 
 useSeoMeta({
   title: '首页',
@@ -43,7 +45,7 @@ useSeoMeta({
   background:
     radial-gradient(circle, var(--hero-surface) 0 3.6px, transparent 4px) 0 0 / 16px 9.24px,
     radial-gradient(circle, var(--hero-surface) 0 3.6px, transparent 4px) 8px 4.62px / 16px 9.24px,
-    #e9eddf;
+    var(--hero-ground);
   color: var(--hero-ink);
 }
 .site-hero__field {

@@ -1,0 +1,10 @@
+export default defineEventHandler(event => {
+  const viewer = currentUser(event)
+  const row = getDb()
+    .prepare('SELECT image FROM wiki_images WHERE id=? AND (private_since IS NULL OR owner_id=?)')
+    .get(getRouterParam(event, 'id') || '', viewer?.role === 'admin' ? viewer.id : null)
+  if (!row) fail('图片不存在', 404)
+  setHeader(event, 'Content-Type', 'image/webp')
+  setHeader(event, 'X-Content-Type-Options', 'nosniff')
+  return Buffer.from(row.image as Uint8Array)
+})
