@@ -237,4 +237,4 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 - [x] Markdown 编辑：Wiki 新建/编辑页改为分栏编辑器：左侧源码带行号，右侧服务端安全预览（260ms 防抖，复用 `/api/wiki/preview`）；工具栏共 21 个纯 SVG 图标按钮（16 个格式动作 + 分栏/源码/预览/全屏/帮助），全部无可见文字并带 `title` 与 `aria-label`；底栏有字数统计、上次保存时间、滚动同步开关与回到顶部。使用原生 JS，无新增依赖，未改保存/预览 API。
 - [x] 服务器地址与复制：`src/scripts/copy-address.ts` 使用 Clipboard API，失败时回退 `execCommand('copy')`；复制成功/失败有按钮文字与 `role=status` 提示；地址与复制只在关于页加载同源本地小脚本，首页与 /thanks 保持 0 JS。
 - [x] 悬停与动效：修复 `portal-skin.css` 覆盖 ghost hover 导致背景不变的问题；主按钮保持渐变并以 `filter`/`box-shadow` 过渡，按钮/主题/工具栏/Mod 链接统一 180ms 过渡；玩法卡片 220ms 过渡 + 图片 1.06 缩放 + 标题变色；`prefers-reduced-motion` 下关闭位移和缩放。
-- [x] 验收：`npm run check` 146 文件 0 errors；Vitest 48/48；Playwright 73/73；axe 45 页/主题/视口组合 0 违规；首页/关于/Wiki/账户、light/dark、390px 截图位于 `reports/redesign`。
+- [x] 验收：`npm run check` 150 文件 0 errors；Vitest 48/48；Playwright 74/74；axe 48 页/主题/视口组合 0 违规；首页/关于/Wiki/账户、light/dark、390px 截图位于 `reports/redesign`。

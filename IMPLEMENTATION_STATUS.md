@@ -23,7 +23,7 @@
 - 需求/功能条目（不含过程/质量约束、额外可选加分与外部依赖）：168 项；其中 167 项标“必须”、0 项标“必须（待确认）”、1 项标“加分”（AUTH-19）。
 - 另列 5 项可选加分项（OPT），合计跟踪 173 项。
 - PROC-01~PROC-03、QUAL-01~QUAL-05 是过程/质量约束，适用于全阶段，按阶段报告/评审检查，不作为功能行赋予状态；详见 REQUIREMENTS 0.4 与 PROJECT_AUDIT 第 8 节。
-- 当前状态统计：未开始 4、开发中 0、待测试 6、测试通过 162、受阻 1。
+- 当前状态统计：未开始 3、开发中 0、待测试 6、测试通过 163、受阻 1。
 - Phase 1 已落地：Astro SSR + Cloudflare Workers adapter 骨架、D1 初始迁移、D1/R2 绑定配置、设计系统与响应式导航、主题三态、404、认证 MVP（注册/登录/退出/me/health、D1 users/sessions、PBKDF2-SHA-512、HttpOnly Cookie、服务端读角色、三个测试账号、TEST_MODE）。
 - Phase 2 已落地：最终首页骨架、服务器特色/DEMO 玩法卡、四扇入口、近期建设空状态、服务器介绍与示例横幅、A-Z 特别鸣谢（明确 DEMO）、GitHub 项目链接、空状态与待补充提示；首页/介绍/鸣谢在构建预览中不含脚本与外部 CDN。
 - Phase 3 已落地：三维度地图（主世界/下界/末地）、Leaflet `CRS.Simple` 北向上 X/Z、按视口挂载/移除瓦片、覆盖层优先清单、`/media/tiles/[id]` R2 读取与 ETag/长缓存、七类标注 CRUD API、公开/私有过滤与 404/403 权限语义、CSRF 写出校验、搜索/类别/可见性/仅我的筛选、坐标跳转/光标坐标/中心读数、列表与地图双向高亮、明确标 DEMO 的 15 张瓦片与 12 条标注种子。
@@ -32,8 +32,8 @@
 - Phase 6 已落地：账户中心；邮箱验证、重发、忘记/重置密码、改用户名/改密码与当前密码校验；验证码 10 分钟、5 次失败上限、一次性消费；登录/注册/验证/找回/重置/账户修改限流；修改/重置密码撤销其他会话；admin/owner 用户列表与角色调整（不能改自己、admin 只能管理普通用户且不能授予 owner、条件更新保留 owner）；`/admin/users` 与 `/admin/tiles` 管理台及 noindex；瓦片维度切换、统计、搜索、1024 PNG 严格校验、≤8MB、文件名坐标解析、本地预览、ETag 并发替换、R2 `tiles/uploads/` 隔离、覆盖层优先显示与删除顺序；`check:production` 与清理 `@test.local` 账号脚本。无新增数据库迁移，`email_codes`/`rate_limits` 复用初始迁移。
 - Phase 7 已落地：axe 45 个页面/主题/视口组合 0 WCAG A/AA 违规；键盘 skip link、移动菜单、reduced-motion；地图与交通 SVG 的 Chromium CDP 触屏仿真；安全头/HTML no-store/静态资产 immutable 验收；内部链接爬取 90 个 URL 无断链；登录 redirect 嵌套修复；R2 删除重试故障注入单测；Worker 重启后 D1 数据持久化验证；上传过大/类型不支持细分为 413/415；`ws` 安全 override、Astro 7.5.8；`wrangler deploy --dry-run` 通过。修复了导航品牌可访问名称、浅色对比度、交通 SVG ARIA 与地图按钮名称问题。
 - Phase 8 已落地：[DELIVERY.md](DELIVERY.md) 交付索引、[TESTING_GUIDE.md](TESTING_GUIDE.md) 非程序员测试指南、[DEPLOYMENT.md](DEPLOYMENT.md) 运行/Cloudflare 部署与生产清理、[UNCONNECTED_ASSETS.md](UNCONNECTED_ASSETS.md) 真实素材清单；README 增加交付入口；测试报告/状态/设计系统最终收口。无新增业务代码或迁移。
-- 测试通过 162 行：Phase 7 将 GEN/VIS/HOME/ROUTE/MAP/SEC/TEST 的本地可验收项与 AUTH-19、DEPLOY-01、DOC-06 更新为通过；Phase 8 完成 DOC-01~05 与 DEPLOY-04 文档行；后续完成 OPT-01（在线玩家列表）；当前未开始 4（OPT-02~05）、开发中 0、待测试 6、测试通过 162、受阻 1。
-- 最终状态：未开始 4（仅 OPT-02~05 额外可选加分）、开发中 0、待测试 6、测试通过 162、受阻 1。Phase 8 文档完成后 DOC-01~06 均通过，OPT-01 已完成。
+- 测试通过 163 行：Phase 7 将 GEN/VIS/HOME/ROUTE/MAP/SEC/TEST 的本地可验收项与 AUTH-19、DEPLOY-01、DOC-06 更新为通过；Phase 8 完成 DOC-01~05 与 DEPLOY-04 文档行；后续完成 OPT-01（在线玩家列表）与 OPT-04（站点配置台）；当前未开始 3（OPT-02、03、05）、开发中 0、待测试 6、测试通过 163、受阻 1。
+- 最终状态：未开始 3（仅 OPT-02、03、05 额外可选加分）、开发中 0、待测试 6、测试通过 163、受阻 1。Phase 8 文档完成后 DOC-01~06 均通过，OPT-01 与 OPT-04 已完成。
 - 尚未完成且不能宣称完成：真实 Resend 投递（AUTH-03）、HTTPS/Secure Cookie（AUTH-09、SEC-01）、生产远程清理/测试账号轮换（AUTH-14、DEPLOY-06）、HTTP 边缘压缩（DEPLOY-07）；Cloudflare 线上测试站（DEPLOY-05，D-07 B 后置）；实体触屏设备未验证，本地 HTTP 无法观察边缘压缩。
 - 已知边界：地图/标注/交通/Wiki 与瓦片种子为 DEMO；旧仓库 Wiki 正文未导入；帖图/Wiki 图浏览器缓存最长 24h；R2 删除重试已做 helper 级故障注入，未做全链路 R2 断网演练；瓦片替换即使同字节也生成新版本防 ABA；依赖审计在升级/override 后仍有 6 项构建工具链公告（4 moderate、2 high，来自 Astro 的 svgo/css-select/css-what/domutils），未使用不安全降级；真实邮件、生产远程清理与预检、线上压缩、实体触屏与游戏服状态未验证。
 
@@ -60,8 +60,8 @@
 | DEPLOY · 部署与运行 | 7 | 0 | 0 | 2 | 4 | 1 |
 | TEST · 测试要求 | 8 | 0 | 0 | 0 | 8 | 0 |
 | DOC · 文档与交付 | 6 | 0 | 0 | 0 | 6 | 0 |
-| OPT · 可选加分项 | 5 | 4 | 0 | 0 | 1 | 0 |
-| **合计** | **173** | **4** | **0** | **6** | **162** | **1** |
+| OPT · 可选加分项 | 5 | 3 | 0 | 0 | 2 | 0 |
+| **合计** | **173** | **3** | **0** | **6** | **163** | **1** |
 
 ## 4. 逐项状态
 
@@ -79,7 +79,7 @@
 | GEN-06 | 建立统一错误反馈：页面与 API 对无效输入、未登录、无权限、不存在、冲突、过大文件、不支持类型、服务异常等给予可理解的中文提示；API 使用正确的 HTTP 状态码（至少区分 400/401/403/404/409/413/415/429/5xx）。 | Phase 1–2；Phase 7 | 测试通过 | 统一错误状态覆盖 400/401/403/404/409/413/415/422/429/500/503；过大文件 413、不支持类型 415、业务校验 422 |
 | GEN-07 | 建立统一操作反馈：提交中、上传中、处理中、成功、失败的状态可被用户感知；失败时保留可修正的输入，不出现“看似成功但未保存”。 | Phase 1–2；Phase 7 | 测试通过 | 上传失败保留输入、瓦片本地预览错误、保存/删除/冲突/重试反馈均有 E2E；按钮状态可感知 |
 | GEN-08 | 提供 404 页面，展示友好说明和返回首页入口；HTTP 状态码必须为 404。 | Phase 1–2；Phase 7 | 测试通过 | Playwright：未知路由 HTTP 404、提示与返回入口通过 |
-| GEN-09 | 基础无障碍：语义化 HTML、可见键盘焦点、表单标签、错误与字段关联、适当对比度、可读字号、不单靠颜色传递状态、尊重 `prefers-reduced-motion`。 | Phase 1–2；Phase 7 | 测试通过 | axe WCAG A/AA 45 个页面/主题/视口组合 0 违规；skip link、键盘菜单、reduced-motion、标签与对比度通过 |
+| GEN-09 | 基础无障碍：语义化 HTML、可见键盘焦点、表单标签、错误与字段关联、适当对比度、可读字号、不单靠颜色传递状态、尊重 `prefers-reduced-motion`。 | Phase 1–2；Phase 7 | 测试通过 | axe WCAG A/AA 48 个页面/主题/视口组合 0 违规；skip link、键盘菜单、reduced-motion、标签与对比度通过 |
 | GEN-10 | 内容型页面尽量 0 JS；仅在地图、社区上传预览、交通编辑、瓦片/Wiki 管理预览等需要的页面按需加载脚本；不得把地图引擎或大型前端框架打包进全站公共入口。 | Phase 1–2；Phase 7 | 测试通过 | 首页、/thanks、列表/阅读页保持 0 JS；关于页仅加载复制地址小脚本；地图/帖子/交通/Wiki 管理/瓦片/账户脚本按页加载；公共入口未引入框架 |
 | GEN-11 | 图片懒加载、显式尺寸、优先现代格式（WebP/AVIF），静态资源与媒体使用合理长缓存；页面不因缺少图片尺寸产生明显布局抖动。 | Phase 1–2；Phase 7 | 测试通过 | 帖子图片带 width/height/loading=lazy；静态 `_astro` 资产一年 immutable；媒体 ETag/304；本地预览无 HTTP Content-Encoding |
 | GEN-12 | 所有示例内容必须显式标注 `DEMO` / 示例 / 待补充；示例地图、示例交通、示例 Wiki、示例帖子必须可被一眼识别，并能替换为真实数据。 | Phase 1–2；Phase 7 | 测试通过 | 首页/地图/交通/Wiki/设施与测试数据均明确 DEMO 或待补充；真实帖子可替换首页示例 |
@@ -316,7 +316,7 @@
 | TEST-04 | 权限测试覆盖：admin 不能改 admin/owner、admin 不能授予 owner、普通用户不能改自己角色/他人内容、私有标注/管理 API 越权被拒。 | Phase 1–7 | 测试通过 | E2E：admin/owner 角色边界、user 自提权/管理 API、私有标注越权 |
 | TEST-05 | 上传测试使用真实文件样本：合法 PNG/JPEG/WebP/GIF、伪造 MIME、超过大小限制、错误尺寸、错误坐标、缺少/错误文件名；并测试并发上传/替换冲突。 | Phase 1–7 | 测试通过 | Unit/E2E：真实 PNG/JPEG/WebP/GIF、伪造 MIME/内容、超限、错尺寸、错文件名、瓦片并发创建/替换冲突 |
 | TEST-06 | 测试数据持久化与跨请求行为：刷新、重新登录、服务重启后数据仍存在；Cookie 属性、会话保持、清除/失效行为可验证。 | Phase 1–7 | 测试通过 | 帖子在 Worker 重启后由新进程读取成功并清理；Cookie/刷新/重新登录/会话失效通过 |
-| TEST-07 | 测试主题浅色/深色切换与跨页一致性、桌面/移动布局、键盘/焦点/可读性等基础无障碍；保留可复查的截图/记录。 | Phase 1–7 | 测试通过 | axe 45 组、键盘/跳过链接/reduced-motion、light/dark/390px 截图与记录 |
+| TEST-07 | 测试主题浅色/深色切换与跨页一致性、桌面/移动布局、键盘/焦点/可读性等基础无障碍；保留可复查的截图/记录。 | Phase 1–7 | 测试通过 | axe 48 组、键盘/跳过链接/reduced-motion、light/dark/390px 截图与记录 |
 | TEST-08 | 测试范围覆盖地图三维度、坐标跳转、搜索筛选/双向联动、社区灯箱/删图、交通编辑导出、Wiki 导航/搜索/编辑并发、用户管理；低覆盖或无法验证的部分要在报告和状态文档中明确标注。 | Phase 1–7 | 测试通过 | Phase 3–6 E2E 覆盖地图/社区/交通/Wiki/用户管理；触屏、真实邮件、线上部署等边界已标注 |
 
 ### 4.19 DOC · 文档与交付（Phase 0；Phase 8）
@@ -325,7 +325,7 @@
 |---|---|---|---|---|
 | DOC-01 | 交付 `TESTING_GUIDE.md`，用非程序员能理解的中文说明：启动项目、访问测试站、三个测试账号、打开浏览器开发者工具、在 Network 查看请求与 HTTP 状态码、在 Application 检查 Cookie、切换账号验证权限、判断上传/编辑/删除是否成功、识别“页面正常但后端没实现”。 | Phase 0；Phase 8 | 测试通过 | TESTING_GUIDE.md：启动、三个账号、Network/Application、Cookie、角色切换、上传/编辑/删除判断与“页面正常但后端未实现”识别 |
 | DOC-02 | 提供项目运行说明与 Cloudflare 部署说明，包含命令、环境变量、D1/R2 创建与绑定、迁移、测试模式、生产清理。 | Phase 0；Phase 8 | 测试通过 | DELIVERY.md + DEPLOYMENT.md：本地运行、Cloudflare Workers/Assets、D1/R2、secrets、迁移、测试模式、域名/HTTPS、生产清理 |
-| DOC-03 | 维护需求—实现—测试跟踪：`REQUIREMENTS.md`、`IMPLEMENTATION_STATUS.md`、测试报告之间可对照；状态使用规定枚举，不把未测试标为完成。 | Phase 0；Phase 8 | 测试通过 | REQUIREMENTS、IMPLEMENTATION_STATUS、TEST_REPORT 逐项对照；最终 161 通过、6 待测试、1 受阻，状态不越级 |
+| DOC-03 | 维护需求—实现—测试跟踪：`REQUIREMENTS.md`、`IMPLEMENTATION_STATUS.md`、测试报告之间可对照；状态使用规定枚举，不把未测试标为完成。 | Phase 0；Phase 8 | 测试通过 | REQUIREMENTS、IMPLEMENTATION_STATUS、TEST_REPORT 逐项对照；当前 163 通过、6 待测试、1 受阻，状态不越级 |
 | DOC-04 | 交付尚未接入的真实素材清单（服务器地址/版本、图片、标注、帖子、覆盖层瓦片、实际成员名单、真实 Wiki/线路授权与最新性）。 | Phase 0；Phase 8 | 测试通过 | UNCONNECTED_ASSETS.md：真实服务器、地图/瓦片、社区、交通、Wiki/设施、成员、邮件与 Cloudflare 资源清单 |
 | DOC-05 | 最终交付包含：完整源码、运行说明、Cloudflare 部署说明、测试报告、`TESTING_GUIDE.md`、`REQUIREMENTS.md`、`IMPLEMENTATION_STATUS.md`、未接入素材清单；以及测试证据/截图。 | Phase 0；Phase 8 | 测试通过 | 完整源码、DELIVERY.md 交付索引、运行/部署/测试指南、测试报告、需求/状态、素材清单与 reports 截图索引 |
 | DOC-06 | 交付 `DESIGN_SYSTEM.md`：记录设计方向、色彩/排版/间距/圆角/阴影/动效 token、主题切换方案、组件体系、页面模板与响应式规则。 | Phase 0；Phase 8 | 测试通过 | DESIGN_SYSTEM.md 已覆盖 token、组件、主题、模板、响应式与 Phase 1–7 检查 |
@@ -337,7 +337,7 @@
 | OPT-01 | 服务器在线玩家列表（含匿名玩家分组、可折叠），可作为后续扩展。 | 后续（不阻断基线） | 测试通过 | 首页服务器状态卡新增 `<details>` 在线玩家：RainAPI 玩家样本按「可见玩家 / 匿名玩家 × N」分组，最多 20 人，可键盘折叠；无 JS、无玩家样本时给出说明 |
 | OPT-02 | 2.5D / 3D 地图（如 Three.js），必须建立在二维地图基线已完整实现的基础上。 | 后续（不阻断基线） | 未开始 | — |
 | OPT-03 | Turnstile 等人机验证。测试环境必须可跳过；生产环境按需启用。 | 后续（不阻断基线） | 未开始 | — |
-| OPT-04 | 管理员在线编辑站点介绍、服务器地址/版本/链接等配置页。基线只要求信息可配置，不强制要求前端配置台。 | 后续（不阻断基线） | 未开始 | — |
+| OPT-04 | 管理员在线编辑站点介绍、服务器地址/版本/链接等配置页。基线只要求信息可配置，不强制要求前端配置台。 | 后续（不阻断基线） | 测试通过 | 新增 `/admin/settings`（仅 admin/owner，noindex）：编辑站点名称/眉标/标语/简介、主地址/版本/加入链接、地区节点、中文 Mod 链接与 QQ 群；配置存 D1 `site_settings`（迁移 0003），公开页面与服务器状态实时读取并回退 `src/data/site.ts` 默认值；API 做角色/CSRF/输入校验；E2E 验证保存后首页与关于页更新、恢复默认值、普通用户 403 与非法输入 422 |
 | OPT-05 | 施工/活动时间线、更多首页展示模块。不得挤占核心页面或虚构内容。 | 后续（不阻断基线） | 未开始 | — |
 
 ## 5. 外部素材/服务依赖（不计入功能状态）
@@ -361,7 +361,7 @@
 ## 6. 测试证据与文档
 
 - 现有 Phase 0 证据：对当前仓库和旧仓库的检查记录见 `PROJECT_AUDIT.md` 第 2–4 节。
-- Phase 1–8 证据：`TEST_REPORT.md` 已记录 `npm run check`（146 文件，0 errors/warnings/hints）、`npm run build`、Vitest 48/48、Gale 视觉改版后的 Playwright 73/73、`wrangler deploy --dry-run`、45 个 axe 页面/主题/视口组合 0 违规、90 个内部 URL 0 断链、Worker 重启持久化、R2 重试故障注入与触屏仿真；生产严格预检因 D1 占位值按设计失败，线上项未验证。
+- Phase 1–8 证据：`TEST_REPORT.md` 已记录 `npm run check`（150 文件，0 errors/warnings/hints）、`npm run build`、Vitest 48/48、Gale 视觉改版后的 Playwright 74/74、`wrangler deploy --dry-run`、48 个 axe 页面/主题/视口组合 0 违规、90 个内部 URL 0 断链、Worker 重启持久化、R2 重试故障注入与触屏仿真；生产严格预检因 D1 占位值按设计失败，线上项未验证。
 - Gale 视觉改版证据：`public/images/gale-placeholder.svg` 占位主视觉、`src/styles/portal-skin.css` 全站皮肤；首页按 Gale 结构重排为全幅 Hero + 左侧内容流 / 右侧信息栏两栏布局（移除旧世界网格面板）；`reports/redesign` 保存 light/dark/390px 截图，未修改 API、D1/R2 或权限。2027-01-02 增量：Hero 为「加入服务器」+「加入 QQ 官群」；首页右侧改为 RainAPI 实时服务器状态（5 节点状态/握手延迟 + 单独在线人数，45 秒缓存），不展示服务器地址、版本或 Mod 链接；关于页保留 5 个地区地址、版本 26.2 Fabric、6 个中文 Modrinth 链接与点击复制；主题按钮仅浅/深切换；Wiki 编辑器为分栏 Markdown 编辑器（21 个纯 SVG 图标按钮、实时安全预览、视图/全屏/帮助/字数/滚动同步）；修复按钮 ghost hover 与卡片过渡，优化玩法卡片图片缩放与标题变色。
 - 交付文档：`DELIVERY.md`、`TESTING_GUIDE.md`、`DEPLOYMENT.md`、`UNCONNECTED_ASSETS.md`、`README.md` 交付入口、`IMPLEMENTATION_STATUS.md`、`TEST_REPORT.md`、`DESIGN_SYSTEM.md`、`REQUIREMENTS.md`、`PROJECT_AUDIT.md`。
 
@@ -384,3 +384,4 @@
 | 2027-01-02 | QQ 官群、入口与编辑器重做 | Hero「加入服务器」右侧新增「加入 QQ 官群」（群 730743375，mqqapi 群卡片协议，需已安装 QQ）；首页移除服务器地址（仅在关于页保留 5 个地区地址与复制），6 个 Mod 改为中文名并链接 Modrinth；Wiki 编辑器重做为分栏 Markdown 编辑器（行号、16 个格式动作、实时安全预览、分栏/源码/预览、全屏、帮助、字数统计、上次保存时间、滚动同步与回到顶部），原生 JS 无新依赖；修复按钮/主题/工具栏 hover 过渡，优化玩法卡片图片缩放与标题变色；未改保存/API/权限；Playwright 73/73、axe 45 组合 0 违规。 |
 | 2027-01-02 | 服务器状态与图标工具栏 | 首页右侧改为 RainAPI 实时服务器状态（经 DoH 解析 SRV/A 后按 IP:port 查询，5 个节点分别显示在线/离线/暂不可用与握手延迟，在线人数单独显示，服务端缓存 45 秒，失败显示暂不可用）；首页不再显示服务器地址、版本或 Mod 链接；Wiki 编辑器工具栏 21 个按钮全部改为纯 SVG 图标（16 格式动作 + 分栏/源码/预览/全屏/帮助），保留 title/aria-label；未改保存/API/权限；Playwright 73/73、axe 45 组合 0 违规。 |
 | 2027-01-02 | OPT-01 在线玩家列表 | 首页服务器状态卡新增可折叠 `<details>` 在线玩家区域：RainAPI `players_sample` 按可见玩家与匿名玩家 × N 分组显示，标注样本最多 20 人；无样本/无人在线时给出说明；纯 HTML/CSS，首页保持 0 JS；状态表更新为 OPT-01 测试通过。 |
+| 2027-01-02 | OPT-04 站点配置台 | 新增 `/admin/settings` 与 `/api/admin/settings`：admin/owner 可在线编辑站点名称、眉标、标语、简介、主服务器地址/版本/加入链接、地区节点、中文 Mod 链接与 QQ 群；配置写入 D1 `site_settings`（迁移 0003），公开页面与服务器状态读取新配置并保留静态默认回退；角色/CSRF/输入校验；状态表更新为 OPT-04 测试通过。 |

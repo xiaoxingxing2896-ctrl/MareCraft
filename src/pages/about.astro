@@ -1,18 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ServerAddressList from '../components/ServerAddressList.astro';
-import { gameplayExamples, relatedLinks, site } from '../data/site';
+import { gameplayExamples, relatedLinks } from '../data/site';
+import { getSiteSettings } from '../lib/site-settings';
+
+const settings = await getSiteSettings();
 ---
 
-<BaseLayout title="服务器介绍" description="MareCraft 服务器介绍；真实地址、版本与加入方式待管理员补充。">
+<BaseLayout title="服务器介绍" description={`${settings.name} 服务器介绍；真实地址、版本与加入方式待管理员补充。`}>
   <section class="about-hero">
     <div class="container">
       <div class="about-banner">
         <div class="about-banner-copy">
-          <p class="eyebrow">ABOUT MARECRAFT</p>
+          <p class="eyebrow">ABOUT {settings.name}</p>
           <h1>一座由方块<br />写成的世界。</h1>
           <p>
-            MareCraft 的正式介绍、宣传图与规则仍在整理中。其余资料确认之前，这里不会用示例文字冒充服务器信息。
+            {settings.name} 的正式介绍、宣传图与规则仍在整理中。其余资料确认之前，这里不会用示例文字冒充服务器信息。
           </p>
           <span class="demo-badge">品牌横幅示例 · 非服务器实拍</span>
         </div>
@@ -46,7 +49,7 @@ import { gameplayExamples, relatedLinks, site } from '../data/site';
       </div>
       <div class="about-prose">
         <p>
-          MareCraft 是一个 Minecraft 世界，也是一张由玩家一起补充的地图：出生点、农场、地标、交通和建设记录，最终会在这里找到自己的位置。
+          {settings.name} 是一个 Minecraft 世界，也是一张由玩家一起补充的地图：出生点、农场、地标、交通和建设记录，最终会在这里找到自己的位置。
         </p>
         <p>
           服务器的正式简介、宣传图和规则尚未由管理员补充。当前页面明确保留“待补充”的位置，不把示例内容写成真实服务器资料。
@@ -88,7 +91,7 @@ import { gameplayExamples, relatedLinks, site } from '../data/site';
           <p class="eyebrow">JOIN / CONNECTION</p>
           <h2>加入这个世界</h2>
           <p class="section-lead">
-            以下连接信息由管理员补充。点击任一地址即可复制，在 Minecraft 中使用该地址加入；香港节点 20:00 开放。请先按版本准备好必备 Mod。
+            以下连接信息由管理员补充。点击任一地址即可复制，在 Minecraft 中使用该地址加入；节点备注见地址列表。请先按版本准备好必备 Mod。
           </p>
           <div class="about-related">
             <p class="menu-title">相关链接</p>
@@ -113,17 +116,17 @@ import { gameplayExamples, relatedLinks, site } from '../data/site';
         <dl class="info-list about-info-list">
           <div class="info-list-stack">
             <dt>服务器地址</dt>
-            <dd><ServerAddressList /></dd>
+            <dd><ServerAddressList addresses={settings.server.addresses} /></dd>
           </div>
           <div>
             <dt>游戏版本</dt>
-            <dd>{site.server.version || '待补充'}</dd>
+            <dd>{settings.server.version || '待补充'}</dd>
           </div>
           <div class="info-list-stack">
             <dt>必备 Mod</dt>
             <dd>
               <span class="mod-list">
-                {site.server.mods.map((mod) => (
+                {settings.server.mods.map((mod) => (
                   <a class="mod-chip" href={mod.url} target="_blank" rel="noreferrer">{mod.name}</a>
                 ))}
               </span>

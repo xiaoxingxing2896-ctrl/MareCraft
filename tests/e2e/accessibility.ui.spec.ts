@@ -47,9 +47,9 @@ const publicPages = [
   '/account/reset-password',
 ];
 
-const ownerPages = ['/account', '/admin/users', '/admin/tiles', '/wiki/edit', '/wiki/edit/start', '/history/new'];
+const ownerPages = ['/account', '/admin/users', '/admin/tiles', '/admin/settings', '/wiki/edit', '/wiki/edit/start', '/history/new'];
 
-const mobilePages = ['/', '/history', '/transit', '/wiki', '/account', '/admin/users', '/admin/tiles'];
+const mobilePages = ['/', '/history', '/transit', '/wiki', '/account', '/admin/users', '/admin/tiles', '/admin/settings'];
 
 test.describe('Phase 7 accessibility', () => {
   test('public pages have no WCAG A/AA violations in light or dark theme', async ({ page }) => {

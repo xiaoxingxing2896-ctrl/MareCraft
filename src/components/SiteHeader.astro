@@ -4,6 +4,11 @@ import AccountMenu from './AccountMenu.astro';
 import ThemeSwitcher from './ThemeSwitcher.astro';
 import { navItems } from '../data/site';
 
+interface Props {
+  siteName?: string;
+}
+
+const { siteName = 'MareCraft' } = Astro.props;
 const pathname = Astro.url.pathname;
 const isActive = (href: string) =>
   href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
@@ -14,7 +19,7 @@ const isActive = (href: string) =>
     <a href="/" class="brand">
       <BrandMark />
       <span class="brand-copy">
-        <span class="brand-name">MareCraft</span>
+        <span class="brand-name">{siteName}</span>
         <span class="brand-sub">World Portal</span>
       </span>
       <span class="sr-only">首页</span>

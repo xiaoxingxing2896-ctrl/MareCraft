@@ -105,10 +105,11 @@ test.describe('Phase 6 account pages', () => {
     await page.getByRole('button', { name: '登录' }).click();
     await expect(page).toHaveURL(/\/account$/);
     const shortcuts = page.locator('.account-admin-grid a');
-    await expect(shortcuts).toHaveCount(4);
+    await expect(shortcuts).toHaveCount(5);
     await expect(page.locator('.account-admin-grid a[href="/admin/users"]')).toHaveCount(1);
     await expect(page.locator('.account-admin-grid a[href="/admin/tiles"]')).toHaveCount(1);
     await expect(page.locator('.account-admin-grid a[href="/wiki/edit"]')).toHaveCount(1);
     await expect(page.locator('.account-admin-grid a[href="/transit?edit=1"]')).toHaveCount(1);
+    await expect(page.locator('.account-admin-grid a[href="/admin/settings"]')).toHaveCount(1);
   });
 });

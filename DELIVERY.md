@@ -34,14 +34,14 @@ npm run preview -- --host 127.0.0.1 --port 4321
 |---|---|
 | `npm run check` | 142 个文件，0 errors / 0 warnings / 0 hints |
 | `npm test` | 11 个测试文件，48/48 |
-| `npm run test:e2e` | 73/73，约 7.9 分钟（2027-01-02 OPT-01 后复跑全量） |
+| `npm run test:e2e` | 74/74，约 8.9 分钟（2027-01-02 OPT-04 后复跑全量） |
 | `npm run check:production:local` | 通过 |
 | `npm run check:production` | 因 D1 仍是占位 id 按设计失败；替换真实生产 id 后应通过 |
 | `wrangler deploy --dry-run` | 通过（95 模块，上传 1058.85 KiB / gzip 283.56 KiB） |
-| axe WCAG 2 A/AA | 45 个页面/主题/视口组合，0 违规 |
+| axe WCAG 2 A/AA | 48 个页面/主题/视口组合，0 违规 |
 | 内部链接爬取 | 90 个唯一 URL，0 断链 |
 
-完整步骤、账号、预期/实际、HTTP 状态、边界和截图索引见 [TEST_REPORT.md](TEST_REPORT.md)。最终状态统计见 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)：测试通过 162、待测试 6、受阻 1、开发中 0；另有 4 项额外可选加分（OPT-02~05）未开始（不影响基线）。OPT-01 在线玩家列表已完成。
+完整步骤、账号、预期/实际、HTTP 状态、边界和截图索引见 [TEST_REPORT.md](TEST_REPORT.md)。最终状态统计见 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md)：测试通过 163、待测试 6、受阻 1、开发中 0；另有 3 项额外可选加分（OPT-02、03、05）未开始（不影响基线）。OPT-01 在线玩家列表与 OPT-04 站点配置台已完成。
 
 ### 明确待测试/受阻项
 
@@ -63,6 +63,7 @@ npm run preview -- --host 127.0.0.1 --port 4321
 - **交通**：9 条 DEMO 线路/23 站点 SVG 查看器、图例/站点详情/线路高亮/缩放平移/键盘、admin/owner 维护编辑、D1 版本冲突 409、JSON/SVG/PNG 导出。
 - **Wiki/CMS**：6 栏目/30 页 DEMO 页面树、面包屑、移动目录、服务端搜索、设施筛选/可点击分布图、严格 Markdown、admin/owner 页面/导航/配图 CRUD、版本冲突、安全预览、R2 `wiki/`；新建/编辑页使用分栏 Markdown 编辑器（源码行号、21 个纯 SVG 图标工具栏按钮、实时安全预览、分栏/源码/预览/全屏、字数统计与滚动同步控制）。
 - **账户与角色**：注册、邮箱验证/重发、忘记/重置密码、验证码过期/次数/一次性消费、用户名/密码修改、限流、会话撤销、登录会话旋转、用户列表与角色调整（不能改自己、admin 边界、至少保留一个 owner）。
+- **站点配置（OPT-04）**：`/admin/settings`（仅 admin/owner，noindex）在线编辑站点名称/眉标/标语/简介、主服务器地址/版本/加入链接、地区节点、中文 Mod 链接与 QQ 群；配置写入 D1 `site_settings`（迁移 0003），公开页面与服务器状态读取最新配置，缺失时回退静态默认值；API 带角色、CSRF 与输入校验。
 - **瓦片管理**：`/admin/tiles` 维度切换/统计/搜索、1024 PNG 严格解析、8MB、正负坐标文件名、本地预览、新增/替换 ETag 并发保护、同字节重传修订、覆盖层优先、删除确认、`tiles/uploads/` 隔离。
 - **生产运维工具**：`check:production`、`db:cleanup:test`、部署 dry-run、R2 重试日志、DEMO/测试数据明确标识。
 - **质量与文档**：axe 无障碍、键盘/减少动效、触屏仿真、缓存/安全头、内部链接爬取、重启持久化、R2 重试故障注入；测试指南、部署说明、状态跟踪、测试报告、设计系统、素材清单与交付索引。
@@ -106,8 +107,8 @@ npm run preview -- --host 127.0.0.1 --port 4321
 3. **R2 故障**：删除/替换重试有 mock 故障注入测试，但没有真实 R2 断网演练；对象清理失败会保留数据库记录/记录日志，需线上监控。
 4. **依赖审计**：`@axe-core/playwright` 为开发依赖；`ws` 已 override 至 8.23.4；`npm audit` 仍余 6 项构建工具链公告（Astro 的 svgo/css-select/css-what/domutils，4 moderate、2 high），未采用会破坏版本的强制降级；上线前应跟随上游升级并复审计。
 5. **外部状态接口**：首页实时状态依赖第三方 RainAPI（`rainapi.top`）与 DoH 解析 SRV/A；无 SLA，受其频率限制（10 次/30 秒）影响。服务端结果缓存 45 秒，并优先使用上次成功解析的 DNS；接口失败时节点显示「暂不可用」，不影响页面其余内容。需要更高稳定性时应替换为自建/官方状态 API。
-5. **触屏与无障碍**：axe 45 组合 0 违规、CDP 触屏拖拽/双指缩放通过，但没有实体手机/平板手感验证、没有屏幕阅读器人工流程。
-6. **Turnstile/可选扩展**：OPT-01 在线玩家列表已完成（首页状态卡内可折叠，按可见玩家与匿名玩家分组）；Turnstile（OPT-03）、2.5D/3D 地图（OPT-02）、在线配置台（OPT-04）、时间线/更多首页模块（OPT-05）仍未开始，不阻塞已完成基线。
+5. **触屏与无障碍**：axe 48 组合 0 违规、CDP 触屏拖拽/双指缩放通过，但没有实体手机/平板手感验证、没有屏幕阅读器人工流程。
+6. **Turnstile/可选扩展**：OPT-01 在线玩家列表已完成（首页状态卡内可折叠，按可见玩家与匿名玩家分组）；OPT-04 站点配置台已完成（`/admin/settings`，D1 持久化）。Turnstile（OPT-03）、2.5D/3D 地图（OPT-02）、时间线/更多首页模块（OPT-05）仍未开始，不阻塞已完成基线。
 
 ## 7. 最终核验命令
 

@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { gameplayExamples, site } from '../data/site';
+import { gameplayExamples } from '../data/site';
 import { formatDate } from '../lib/format';
 import { getLatestPosts, type LatestPost } from '../lib/posts';
 import { getServerStatus } from '../lib/server-status';
+import { getSiteSettings } from '../lib/site-settings';
 
 let databaseOk = true;
 let latestPosts: LatestPost[] = [];
@@ -38,7 +39,8 @@ const portals = [
     copy: '新手线、设施手册、指令与交通文档，一处查阅。',
   },
 ];
-const serverStatus = await getServerStatus();
+const settings = await getSiteSettings();
+const serverStatus = await getServerStatus(settings.server.addresses);
 const onlineNodes = serverStatus.nodes.filter((node) => node.online).length;
 const statusCheckedAt = new Intl.DateTimeFormat('zh-CN', {
   hour: '2-digit',
@@ -56,16 +58,16 @@ const anonymousPlayerCount = samplePlayers.length - namedPlayers.length;
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">{site.eyebrow}</p>
+        <p class="eyebrow">{settings.eyebrow}</p>
         <span class="demo-badge hero-demo-badge">DEMO · 占位主视觉</span>
-        <h1>{site.tagline}</h1>
-        <p class="hero-lead">{site.description}</p>
+        <h1>{settings.tagline}</h1>
+        <p class="hero-lead">{settings.description}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/about#join">加入服务器 <span aria-hidden="true">→</span></a>
           <a
             class="btn btn-ghost hero-qq"
-            href={site.community.qqGroupJoinUrl}
-            title={`加入 QQ 官群 ${site.community.qqGroupNumber}（需已安装 QQ）`}
+            href={settings.community.qqGroupJoinUrl}
+            title={`加入 QQ 官群 ${settings.community.qqGroupNumber}（需已安装 QQ）`}
           >加入 QQ 官群</a>
         </div>
         <dl class="hero-facts">
@@ -75,7 +77,7 @@ const anonymousPlayerCount = samplePlayers.length - namedPlayers.length;
           </div>
           <div>
             <dt>游戏版本</dt>
-            <dd>{site.server.version || '待补充'}</dd>
+            <dd>{settings.server.version || '待补充'}</dd>
           </div>
         </dl>
       </div>
@@ -155,7 +157,7 @@ const anonymousPlayerCount = samplePlayers.length - namedPlayers.length;
               <p class="eyebrow">SERVER / LIVE STATUS</p>
               <h2>服务器状态</h2>
               <p class="section-lead">
-                5 个地区节点实时探测；延迟为 RainAPI 到节点的握手耗时，不是玩家真实延迟。
+                {serverStatus.nodes.length} 个地区节点实时探测；延迟为 RainAPI 到节点的握手耗时，不是玩家真实延迟。
               </p>
             </div>
             <div class="server-status-people">
@@ -168,7 +170,7 @@ const anonymousPlayerCount = samplePlayers.length - namedPlayers.length;
                 {serverStatus.playersRegion ? `取首个在线节点（${serverStatus.playersRegion}）` : '当前没有可用的在线节点'}
               </span>
             </div>
-            <ul class="server-status-list" aria-label="五个地区节点状态">
+            <ul class="server-status-list" aria-label="地区节点状态">
               {serverStatus.nodes.map((node) => (
                 <li class="server-status-node" data-state={node.state}>
                   <span class="server-status-region">
@@ -211,7 +213,7 @@ const anonymousPlayerCount = samplePlayers.length - namedPlayers.length;
               <p class="server-status-note">样本来自服务器状态查询，最多 20 人；在线人数以单独统计为准。</p>
             </details>
             <div class="server-status-footer">
-              <span class="status-pill">{onlineNodes} / 5 节点在线</span>
+              <span class="status-pill">{onlineNodes} / {serverStatus.nodes.length} 节点在线</span>
               <span class="server-status-time">更新于 {statusCheckedAt}</span>
             </div>
             <p class="server-status-note">

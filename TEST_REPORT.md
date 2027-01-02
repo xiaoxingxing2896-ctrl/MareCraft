@@ -441,9 +441,9 @@ Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交�
 
 2027-01-02 增量调整（服务器资料、复制与主题）：用户补充 5 个地区节点（浙江 `zj`、江苏 `js`、山东 `sd`、湖北 `hb`、香港 `hk`，域名 `worldeternal.xyz`；香港 20:00 开放）、版本 `26.2 Fabric` 与 6 个必备 Mod。数据写入 [src/data/site.ts](src/data/site.ts)，关于页通过 [src/components/ServerAddressList.astro](src/components/ServerAddressList.astro) 展示可点击复制的地址（首页不展示服务器地址）；[src/scripts/copy-address.ts](src/scripts/copy-address.ts) 使用 Clipboard API 并在失败时回退 `execCommand('copy')`，提供按钮文字与 `role=status` 提示。主题按钮移除「跟随系统」，只切换浅色/深色，默认浅色；未修改保存/预览/业务 API/权限。
 
-2027-01-02 最新调整（当前状态）：Hero「加入服务器」右侧新增「加入 QQ 官群」按钮（群号 730743375，`mqqapi://card/show_pslcard?...` 群卡片协议，需已安装 QQ；仅凭群号无法生成带 key 的 `qm.qq.com` 官方分享链接）。首页右侧改为实时服务器状态：服务端经 DoH 解析各节点 SRV/A 后调用 RainAPI（`rainapi.top/api/mc_server`），5 个地区节点分别显示在线/离线/暂不可用与握手延迟（ms），当前在线人数单独显示（取首个在线节点）；结果缓存 45 秒，首页仍为 0 JS，首页不展示服务器地址、版本或 Mod 链接。关于页保留 5 个地区地址、版本 `26.2 Fabric`、6 个中文 Modrinth 链接与点击复制（Clipboard API + `execCommand` 回退）。Wiki 新建/编辑页改为分栏 Markdown 编辑器：左侧源码带行号，右侧通过现有 `/api/wiki/preview` 实时安全预览；工具栏共 21 个纯 SVG 图标按钮（16 个格式动作 + 分栏/源码/预览/全屏/帮助），全部带 `title` 与 `aria-label`；支持字数统计、上次保存时间、滚动同步开关与回到顶部；仍为原生 JS，无新依赖，未改保存 API/权限。交互样式修复 ghost hover 被皮肤覆盖的问题，主按钮保持渐变并过渡 `filter`/`box-shadow`，按钮/主题/工具栏/Mod 链接统一过渡；玩法卡片增加过渡、上浮、图片缩放与标题变色，并尊重 `prefers-reduced-motion`。
+2027-01-02 最新调整（当前状态）：Hero「加入服务器」右侧新增「加入 QQ 官群」按钮（群号 730743375，`mqqapi://card/show_pslcard?...` 群卡片协议，需已安装 QQ；仅凭群号无法生成带 key 的 `qm.qq.com` 官方分享链接）。首页右侧改为实时服务器状态：服务端经 DoH 解析各节点 SRV/A 后调用 RainAPI（`rainapi.top/api/mc_server`），5 个地区节点分别显示在线/离线/暂不可用与握手延迟（ms），当前在线人数单独显示（取首个在线节点）；结果缓存 45 秒，首页仍为 0 JS，首页不展示服务器地址、版本或 Mod 链接。关于页保留 5 个地区地址、版本 `26.2 Fabric`、6 个中文 Modrinth 链接与点击复制（Clipboard API + `execCommand` 回退）。Wiki 新建/编辑页改为分栏 Markdown 编辑器：左侧源码带行号，右侧通过现有 `/api/wiki/preview` 实时安全预览；工具栏共 21 个纯 SVG 图标按钮（16 个格式动作 + 分栏/源码/预览/全屏/帮助），全部带 `title` 与 `aria-label`；支持字数统计、上次保存时间、滚动同步开关与回到顶部；仍为原生 JS，无新依赖，未改保存 API/权限。管理员可在 `/admin/settings` 在线编辑站点介绍、主服务器地址/版本/加入链接、地区节点、Mod 链接与 QQ 群；配置写入 D1 `site_settings`（迁移 0003），公开页面与服务器状态读取最新配置并在缺失时回退默认值。交互样式修复 ghost hover 被皮肤覆盖的问题，主按钮保持渐变并过渡 `filter`/`box-shadow`，按钮/主题/工具栏/Mod 链接统一过渡；玩法卡片增加过渡、上浮、图片缩放与标题变色，并尊重 `prefers-reduced-motion`。
 
-验证结果：`npm run check`（146 文件，0 errors）、`npm test`（48/48）、`npm run test:e2e`（73/73，最终全量）、axe 45 个页面/主题/视口组合 0 违规。新增/调整的站点 UI 测试验证：
+验证结果：`npm run check`（150 文件，0 errors）、`npm test`（48/48）、`npm run test:e2e`（74/74，最终全量）、axe 48 个页面/主题/视口组合 0 违规。新增/调整的站点 UI 测试验证：
 
 - 首次访问无主题 Cookie 时默认 `data-theme="light"`（即使系统为深色）且不写 Cookie；旧 `system` Cookie 也回退浅色；按钮不出现「跟随系统」。
 - 单按钮在浅色/深色之间切换；Cookie 与刷新持久化正确。
@@ -453,6 +453,7 @@ Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交�
 - 首页与 `/thanks` 保持 0 JS；关于页仅加载同源 `/_astro/` 复制地址小脚本，无内联脚本与外部 CDN。
 - Wiki 编辑器验证：工具栏 21 个按钮全部为纯 SVG 图标（无可见文字）、均带 `title` 与 `aria-label`；工具栏把选区包成粗体/链接、行首插入 Markdown 标题；行号、字数统计随输入更新；实时预览转义 `<script>` 并过滤 `javascript:` 链接；分栏/源码/预览切换、全屏/Esc、帮助面板与滚动同步开关可用；后续创建、上传/删除配图流程不变。
 - OPT-01 验证：首页服务器状态卡内 `<details>` 可用键盘展开，在线玩家样本按可见玩家 / 匿名玩家 × N 分组，最多 20 人；无样本时显示说明；首页保持 0 JS；portal.ui 与 axe 无障碍回归通过。
+- OPT-04 验证：`/admin/settings` 仅 admin/owner 可访问（普通用户 API 403，游客跳转登录，noindex）；owner 通过 UI 修改站点标语与服务器版本后，首页与关于页立即读取新值；配置可恢复，非法 QQ 群号返回 422；页面 chrome 与表单纳入 axe 扫描（共 48 组合）。
 
 视觉证据（本机，不进入 Git）：`reports/redesign/home-light.png`、`reports/redesign/home-dark.png`、`reports/redesign/home-mobile-light.png`、`reports/redesign/about-dark.png`、`reports/redesign/about-mobile-light.png`、`reports/redesign/wiki-dark.png`、`reports/redesign/wiki-editor-light.png`、`reports/redesign/map-dark.png`、`reports/redesign/account-dark.png`。
 
@@ -460,5 +461,5 @@ Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交�
 
 ## 18. 当前结论
 
-截至 Gale 视觉改版：Vitest 48/48、Playwright 73/73、Astro/客户端 TypeScript check 0 errors、Worker 构建与部署干跑成功。  
-Phase 1–8 本地实现、综合验收与交付文档已完成；真实 Resend 投递、HTTPS/Secure Cookie、边缘压缩、远程生产清理与 Cloudflare 线上站点仍未验证。AUTH-03/09/14、SEC-01、DEPLOY-06/07 保持“待测试”，DEPLOY-05 受阻，OPT-01 在线玩家列表已完成，OPT-02~05 为额外可选加分且未开始；最终口径见 `IMPLEMENTATION_STATUS.md` 与 `DELIVERY.md`。
+截至 Gale 视觉改版：Vitest 48/48、Playwright 74/74、Astro/客户端 TypeScript check 0 errors、Worker 构建与部署干跑成功。  
+Phase 1–8 本地实现、综合验收与交付文档已完成；真实 Resend 投递、HTTPS/Secure Cookie、边缘压缩、远程生产清理与 Cloudflare 线上站点仍未验证。AUTH-03/09/14、SEC-01、DEPLOY-06/07 保持“待测试”，DEPLOY-05 受阻，OPT-01 在线玩家列表与 OPT-04 站点配置台已完成，OPT-02、03、05 为额外可选加分且未开始；最终口径见 `IMPLEMENTATION_STATUS.md` 与 `DELIVERY.md`。

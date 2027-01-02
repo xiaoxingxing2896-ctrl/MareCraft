@@ -3,8 +3,8 @@ import '../styles/global.css';
 import '../styles/portal-skin.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import { site } from '../data/site';
 import { isTestMode } from '../lib/env';
+import { getSiteSettings } from '../lib/site-settings';
 import { THEME_COOKIE, normalizeTheme } from '../lib/theme';
 
 interface Props {
@@ -13,11 +13,12 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title = '首页', description = site.description, noindex = false } = Astro.props;
+const settings = await getSiteSettings();
+const { title = '首页', description = settings.description, noindex = false } = Astro.props;
 const storedTheme = normalizeTheme(Astro.cookies.get(THEME_COOKIE)?.value);
 const theme = storedTheme === 'system' ? 'light' : storedTheme;
 const testMode = isTestMode();
-const pageTitle = title === '首页' ? `${site.name} · ${site.tagline}` : `${title} · ${site.name}`;
+const pageTitle = title === '首页' ? `${settings.name} · ${settings.tagline}` : `${title} · ${settings.name}`;
 ---
 
 <!doctype html>
@@ -43,10 +44,10 @@ const pageTitle = title === '首页' ? `${site.name} · ${site.tagline}` : `${ti
         </div>
       )
     }
-    <SiteHeader />
+    <SiteHeader siteName={settings.name} />
     <main id="main" class="site-main">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter siteName={settings.name} />
   </body>
 </html>

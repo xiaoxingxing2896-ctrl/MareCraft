@@ -1,4 +1,4 @@
-import { site } from '../data/site';
+import type { SiteAddressSettings } from './site-settings';
 
 export type ServerNodeState = 'online' | 'offline' | 'unavailable';
 
@@ -151,10 +151,10 @@ function normalizePlayers(sample: RainStatusResponse['players_sample']): string[
     .slice(0, 20);
 }
 
-async function queryNode(node: (typeof site.server.addresses)[number]): Promise<ServerNodeStatus> {
+async function queryNode(node: SiteAddressSettings): Promise<ServerNodeStatus> {
   const base: ServerNodeStatus = {
     region: node.region,
-    ...('note' in node ? { note: node.note } : {}),
+    ...(node.note ? { note: node.note } : {}),
     state: 'unavailable',
     online: false,
     latencyMs: null,
@@ -207,8 +207,8 @@ async function queryNode(node: (typeof site.server.addresses)[number]): Promise<
   }
 }
 
-async function buildSnapshot(): Promise<ServerStatusSnapshot> {
-  const nodes = await Promise.all(site.server.addresses.map((node) => queryNode(node)));
+async function buildSnapshot(addresses: SiteAddressSettings[]): Promise<ServerStatusSnapshot> {
+  const nodes = await Promise.all(addresses.map((node) => queryNode(node)));
   const playersNode = nodes.find((node) => node.online && node.playersOnline != null) ?? null;
   return {
     checkedAt: new Date().toISOString(),
@@ -220,20 +220,20 @@ async function buildSnapshot(): Promise<ServerStatusSnapshot> {
   };
 }
 
-export async function getServerStatus(): Promise<ServerStatusSnapshot> {
+export async function getServerStatus(addresses: SiteAddressSettings[]): Promise<ServerStatusSnapshot> {
   const now = Date.now();
   if (statusCache && statusCache.expiresAt > now) return statusCache.snapshot;
   if (statusInFlight) return statusInFlight;
 
-  statusInFlight = buildSnapshot()
+  statusInFlight = buildSnapshot(addresses)
     .then((snapshot) => {
       statusCache = { snapshot, expiresAt: Date.now() + STATUS_TTL_MS };
       return snapshot;
     })
     .catch(() => {
-      const nodes: ServerNodeStatus[] = site.server.addresses.map((node) => ({
+      const nodes: ServerNodeStatus[] = addresses.map((node) => ({
         region: node.region,
-        ...('note' in node ? { note: node.note } : {}),
+        ...(node.note ? { note: node.note } : {}),
         state: 'unavailable',
         online: false,
         latencyMs: null,
