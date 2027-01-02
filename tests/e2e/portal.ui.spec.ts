@@ -5,8 +5,7 @@ test.describe('Phase 2 portal pages', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
   });
 
-  test('home presents gameplay examples, site entrances, server nodes with copy-to-clipboard, and recent-build empty state', async ({ page }) => {
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  test('home presents gameplay examples, site entrances, QQ group link, live server status without addresses, and recent-build empty state', async ({ page }) => {
     const response = await page.goto('/');
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { name: '服务器特色' })).toBeVisible();
@@ -15,30 +14,35 @@ test.describe('Phase 2 portal pages', () => {
     await expect(page.getByRole('heading', { name: '一张世界，四扇入口' })).toBeVisible();
     await expect(page.locator('.portal-card')).toHaveCount(4);
     await expect(page.getByRole('heading', { name: '近期建设' })).toBeVisible();
-    await expect(page.locator('.home-info')).toContainText('服务器地址');
-    await expect(page.locator('.home-info')).toContainText('26.2 Fabric');
-    await expect(page.locator('.home-info .server-address')).toHaveCount(5);
-    await expect(page.locator('.home-info')).toContainText('hk.worldeternal.xyz');
+    await expect(page.getByRole('heading', { name: '服务器状态' })).toBeVisible();
+    await expect(page.locator('.home-info .server-address')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('worldeternal.xyz');
+    await expect(page.locator('.hero-facts')).not.toContainText('服务器地址');
+    await expect(page.locator('.server-status-node')).toHaveCount(5);
+    await expect(page.locator('.home-info .server-status-region')).toHaveCount(5);
+    for (const region of ['浙江', '江苏', '山东', '湖北', '香港']) {
+      await expect(page.locator('.home-info')).toContainText(region);
+    }
     await expect(page.locator('.home-info')).toContainText('20:00 开放');
-    await expect(page.locator('.home-info .mod-chip')).toHaveCount(6);
-    await expect(page.locator('.home-info')).toContainText('ForgeConfigAPIPort');
+    await expect(page.locator('.home-info')).toContainText('当前在线人数');
+    await expect(page.locator('.server-status-ping')).toHaveCount(5);
+    await expect(page.locator('.server-status-footer')).toContainText('/ 5 节点在线');
+    await expect(page.locator('.home-info .mod-chip')).toHaveCount(0);
+    await expect(page.locator('.home-info')).not.toContainText('26.2 Fabric');
     await expect(page.getByRole('link', { name: '查看地图' })).toHaveAttribute('href', '/map');
     await expect(page.getByRole('link', { name: '加入服务器' })).toHaveAttribute('href', '/about#join');
-    const zjNode = page.locator('.home-info .server-address', { hasText: 'zj.worldeternal.xyz' });
-    await zjNode.click();
-    await expect(zjNode.locator('[data-copy-label]')).toHaveText('已复制');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('zj.worldeternal.xyz');
-    const hkNode = page.locator('.home-info .server-address', { hasText: 'hk.worldeternal.xyz' });
-    await hkNode.click();
-    await expect(hkNode.locator('[data-copy-label]')).toHaveText('已复制');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('hk.worldeternal.xyz');
-    await expect(page.locator('[data-copy-status]')).toContainText('hk.worldeternal.xyz');
+    const qq = page.getByRole('link', { name: '加入 QQ 官群' });
+    await expect(qq).toHaveAttribute(
+      'href',
+      /^mqqapi:\/\/card\/show_pslcard\?.*uin=730743375.*card_type=group/,
+    );
     await expect(page.getByRole('link', { name: '了解服务器' })).toHaveCount(0);
-    await expect(page.locator('.hero-actions .btn')).toHaveCount(1);
+    await expect(page.locator('.hero-actions .btn')).toHaveCount(2);
     await expect(page.locator('main')).not.toContainText('Phase 1');
   });
 
-  test('about page contains a labeled demo banner, gameplay cards, server nodes and required mods', async ({ page }) => {
+  test('about page contains a labeled demo banner, gameplay cards, server nodes and required mod links', async ({ page }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     const response = await page.goto('/about');
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('方块');
@@ -50,8 +54,16 @@ test.describe('Phase 2 portal pages', () => {
     await expect(page.locator('.about-info-list')).toContainText('26.2 Fabric');
     await expect(page.locator('.about-info-list .server-address')).toHaveCount(5);
     await expect(page.locator('.about-info-list')).toContainText('20:00 开放');
+    const node = page.locator('.about-info-list .server-address', { hasText: 'hk.worldeternal.xyz' });
+    await node.click();
+    await expect(node.locator('[data-copy-label]')).toHaveText('已复制');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('hk.worldeternal.xyz');
     await expect(page.locator('.about-info-list .mod-chip')).toHaveCount(6);
-    await expect(page.locator('.about-info-list')).toContainText('kaleidoscope_tavern-1');
+    await expect(page.locator('.about-info-list')).toContainText('森罗物语：酒馆');
+    await expect(page.locator('.about-info-list .mod-chip', { hasText: '聊天头像' })).toHaveAttribute(
+      'href',
+      'https://modrinth.com/mod/chat-heads',
+    );
     const projectLink = page.getByRole('link', { name: 'GitHub 项目仓库' });
     await expect(projectLink).toHaveAttribute('href', 'https://github.com/xiaoxingxing2896-ctrl/MareCraft');
   });
@@ -70,20 +82,23 @@ test.describe('Phase 2 portal pages', () => {
     await expect(page.locator('.credit-grid')).toContainText("Wan's Mcweb");
   });
 
-  test('content pages load only minimal same-origin scripts and never external scripts', async ({ request }) => {
-    for (const path of ['/', '/about']) {
+  test('home and thanks stay script-free; about loads only the same-origin copy script', async ({ request }) => {
+    for (const path of ['/', '/thanks']) {
       const response = await request.get(path);
       expect(response.status()).toBe(200);
       const html = await response.text();
-      const sources = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1]);
-      expect(sources.length).toBeGreaterThan(0);
-      for (const src of sources) expect(src).toMatch(/^\/_astro\//);
-      expect(html).not.toMatch(/<script\b(?![^>]*\bsrc=)/);
+      expect(html).not.toMatch(/<script\b/i);
       expect(html).not.toContain('unpkg.com');
       expect(html).not.toContain('cdn.jsdelivr.net');
     }
-    const thanks = await request.get('/thanks');
-    expect(thanks.status()).toBe(200);
-    expect(await thanks.text()).not.toMatch(/<script\b/i);
+    const about = await request.get('/about');
+    expect(about.status()).toBe(200);
+    const aboutHtml = await about.text();
+    const sources = [...aboutHtml.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1]);
+    expect(sources.length).toBeGreaterThan(0);
+    for (const src of sources) expect(src).toMatch(/^\/_astro\//);
+    expect(aboutHtml).not.toMatch(/<script\b(?![^>]*\bsrc=)/);
+    expect(aboutHtml).not.toContain('unpkg.com');
+    expect(aboutHtml).not.toContain('cdn.jsdelivr.net');
   });
 });

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import MarkdownToolbar from '../../../components/MarkdownToolbar.astro';
+import MarkdownEditor from '../../../components/MarkdownEditor.astro';
 import { hasRole } from '../../../lib/auth/guards';
 import { getWikiTree, type WikiTreeSection } from '../../../lib/wiki-store';
 
@@ -92,16 +92,13 @@ const errorMessage =
                 <input id="wiki-sort-order" name="sort_order" type="number" step="1" value="10" required />
               </div>
             </div>
-            <div class="field">
+            <div class="field md-editor-field">
               <label for="wiki-body">Markdown 正文</label>
-              <MarkdownToolbar />
-              <textarea id="wiki-body" name="body_md" rows="18" maxlength="50000" required placeholder="## 小标题&#10;&#10;正文段落、列表、表格与站内链接。"></textarea>
+              <MarkdownEditor />
             </div>
             <div class="wiki-editor-actions">
-              <button type="button" class="btn btn-ghost btn-small" data-wiki-preview-button>安全预览</button>
               <span class="field-help">最多 50000 字符；原始 HTML 与脚本不会被执行。</span>
             </div>
-            <div class="markdown-body wiki-preview" data-wiki-preview hidden></div>
             <p class="form-error" data-wiki-form-error role="alert" hidden></p>
             <div class="post-editor-actions">
               <a class="btn btn-ghost" href="/wiki/edit">取消</a>

@@ -17,13 +17,18 @@ export const site = {
       { region: '香港', host: 'hk.worldeternal.xyz', note: '20:00 开放' },
     ],
     mods: [
-      'bookshelf',
-      'chat heads',
-      'architectury',
-      'kaleidoscope_cook',
-      'kaleidoscope_tavern-1',
-      'ForgeConfigAPIPort',
+      { name: '书架', url: 'https://modrinth.com/mod/bookshelf-lib' },
+      { name: '聊天头像', url: 'https://modrinth.com/mod/chat-heads' },
+      { name: '架构 API', url: 'https://modrinth.com/mod/architectury-api' },
+      { name: '森罗物语：厨房', url: 'https://modrinth.com/mod/kaleidoscope-cookery' },
+      { name: '森罗物语：酒馆', url: 'https://modrinth.com/mod/kaleidoscopetavern' },
+      { name: 'Forge 配置接口移植', url: 'https://modrinth.com/mod/forge-config-api-port' },
     ],
+  },
+  community: {
+    qqGroupNumber: '730743375',
+    qqGroupJoinUrl:
+      'mqqapi://card/show_pslcard?src_type=internal&version=1&uin=730743375&card_type=group&source=qrcode',
   },
 } as const;
 

@@ -1,0 +1,44 @@
+---
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+
+const icons: Record<string, string> = {
+  h1: '<path d="M3.5 6v12M9.5 6v12M3.5 12h6M14 8l2.2-2v12"/>',
+  h2: '<path d="M3.5 6v12M9.5 6v12M3.5 12h6M13.5 8a2.3 2.3 0 1 1 3.8 1.8L13.5 18h4.2"/>',
+  h3: '<path d="M3.5 6v12M9.5 6v12M3.5 12h6M13.5 7.5h4.2l-2 3.8a2.5 2.5 0 1 1-2.2 4.4"/>',
+  hr: '<path d="M4 12h16"/>',
+  bold: '<path d="M7 5h5.5a3.5 3.5 0 0 1 0 7H7z"/><path d="M12.5 12H14a3.5 3.5 0 0 1 0 7H7v-7"/>',
+  italic: '<path d="M11 5h6M7 19h6M14 5l-4 14"/>',
+  strike: '<path d="M17 7c-1-1-2.5-1.5-4-1.5-2.5 0-4 1.3-4 3s1.5 2.5 4 3 4 1.3 4 3-1.5 3-4 3c-1.8 0-3.5-.6-4.5-1.8"/><path d="M4 12h16"/>',
+  quote: '<path d="M9 7c-3 0-4 2-4 5v5h6v-6H7c0-2 1-3 2-3zM19 7c-3 0-4 2-4 5v5h6v-6h-4c0-2 1-3 2-3z"/>',
+  code: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+  image: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.2"/><path d="M20 15l-4-4-6 6-2-2-4 4"/>',
+  link: '<path d="M10 14l4-4"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1"/><path d="M13 18l-1 1a4 4 0 0 1-6-6l1-1"/>',
+  codeblock: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9 10l-2 2 2 2M15 10l2 2-2 2M12.5 9l-1 6"/>',
+  table: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 15h16M10 5v14M15 5v14"/>',
+  ul: '<path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.5" cy="7" r=".9" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17" r=".9" fill="currentColor" stroke="none"/>',
+  ol: '<path d="M9 7h11M9 12h11M9 17h11M3 6l1.2-.8V9M3.2 12.2h2l-2 2.8h2.2M3.1 16.4c.4.7 2.5.7 2.5-.5 0-.8-.8-1-1.2-1 .4 0 1.1-.2 1.1-.9 0-1.1-1.8-1.1-2.3-.4"/>',
+  task: '<rect x="4" y="5" width="5" height="5" rx="1"/><path d="M5.5 7.5l1.2 1.2 2-2M11 7.5h9"/><rect x="4" y="14" width="5" height="5" rx="1"/><path d="M11 16.5h9"/>',
+  split: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M12 5v14"/>',
+  source: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9 9l-2.5 3 2.5 3M15 9l2.5 3-2.5 3"/>',
+  preview: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  fullscreen: '<path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .8-1.5 1.2-1.5 2.5"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/>',
+};
+---
+
+<svg
+  class="md-icon"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={icons[name] ?? ''}
+></svg>

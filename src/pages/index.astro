@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ServerAddressList from '../components/ServerAddressList.astro';
 import { gameplayExamples, site } from '../data/site';
 import { formatDate } from '../lib/format';
 import { getLatestPosts, type LatestPost } from '../lib/posts';
+import { getServerStatus } from '../lib/server-status';
 
 let databaseOk = true;
 let latestPosts: LatestPost[] = [];
@@ -38,6 +38,15 @@ const portals = [
     copy: '新手线、设施手册、指令与交通文档，一处查阅。',
   },
 ];
+const serverStatus = await getServerStatus();
+const onlineNodes = serverStatus.nodes.filter((node) => node.online).length;
+const statusCheckedAt = new Intl.DateTimeFormat('zh-CN', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+  timeZone: 'Asia/Shanghai',
+}).format(new Date(serverStatus.checkedAt));
 ---
 
 <BaseLayout title="首页">
@@ -50,15 +59,16 @@ const portals = [
         <p class="hero-lead">{site.description}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/about#join">加入服务器 <span aria-hidden="true">→</span></a>
+          <a
+            class="btn btn-ghost hero-qq"
+            href={site.community.qqGroupJoinUrl}
+            title={`加入 QQ 官群 ${site.community.qqGroupNumber}（需已安装 QQ）`}
+          >加入 QQ 官群</a>
         </div>
         <dl class="hero-facts">
           <div>
             <dt>站点状态</dt>
             <dd>{databaseOk ? '运行中' : '暂不可用'}</dd>
-          </div>
-          <div>
-            <dt>服务器地址</dt>
-            <dd>{site.server.address || '待补充'}</dd>
           </div>
           <div>
             <dt>游戏版本</dt>
@@ -136,33 +146,48 @@ const portals = [
       </div>
 
       <aside class="home-portal-side">
-        <section class="home-info">
+        <section class="home-info server-status-panel" id="server-status">
           <div class="split-panel">
             <div>
-              <p class="eyebrow">SERVER / CONNECTION</p>
-              <h2>服务器信息</h2>
+              <p class="eyebrow">SERVER / LIVE STATUS</p>
+              <h2>服务器状态</h2>
               <p class="section-lead">
-                地址、版本与必备 Mod 由管理员补充。点击任一地址即可复制；香港节点 20:00 开放。
+                5 个地区节点实时探测；延迟为 RainAPI 到节点的握手耗时，不是玩家真实延迟。
               </p>
             </div>
-            <dl class="info-list">
-              <div class="info-list-stack">
-                <dt>服务器地址</dt>
-                <dd><ServerAddressList /></dd>
+            <div class="server-status-people">
+              <span class="server-status-label">当前在线人数</span>
+              <div class="server-status-count">
+                <strong>{serverStatus.playersOnline ?? '—'}</strong>
+                {serverStatus.playersMax != null && <span>/ {serverStatus.playersMax}</span>}
               </div>
-              <div>
-                <dt>游戏版本</dt>
-                <dd>{site.server.version || '待补充'}</dd>
-              </div>
-              <div class="info-list-stack">
-                <dt>必备 Mod</dt>
-                <dd>
-                  <span class="mod-list">
-                    {site.server.mods.map((mod) => <span class="mod-chip">{mod}</span>)}
+              <span class="server-status-note">
+                {serverStatus.playersRegion ? `取首个在线节点（${serverStatus.playersRegion}）` : '当前没有可用的在线节点'}
+              </span>
+            </div>
+            <ul class="server-status-list" aria-label="五个地区节点状态">
+              {serverStatus.nodes.map((node) => (
+                <li class="server-status-node" data-state={node.state}>
+                  <span class="server-status-region">
+                    {node.region}
+                    {node.note && <small>{node.note}</small>}
                   </span>
-                </dd>
-              </div>
-            </dl>
+                  <span class="server-status-state">
+                    {node.state === 'online' ? '在线' : node.state === 'offline' ? '离线' : '暂不可用'}
+                  </span>
+                  <span class="server-status-ping">
+                    {node.online && node.latencyMs != null ? `${node.latencyMs} ms` : '—'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div class="server-status-footer">
+              <span class="status-pill">{onlineNodes} / 5 节点在线</span>
+              <span class="server-status-time">更新于 {statusCheckedAt}</span>
+            </div>
+            <p class="server-status-note">
+              状态每 45 秒缓存一次；刷新页面获取最新探测结果。节点地址与加入指引见服务器介绍页。
+            </p>
             <a class="btn btn-ghost btn-small home-map-link" href="/map">查看地图 <span aria-hidden="true">→</span></a>
           </div>
         </section>
@@ -191,9 +216,4 @@ const portals = [
       </aside>
     </div>
   </div>
-  <p class="copy-status" role="status" aria-live="polite" data-copy-status hidden></p>
 </BaseLayout>
-
-<script>
-  import '../scripts/copy-address';
-</script>

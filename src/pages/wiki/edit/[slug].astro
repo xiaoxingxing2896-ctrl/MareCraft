@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import MarkdownToolbar from '../../../components/MarkdownToolbar.astro';
+import MarkdownEditor from '../../../components/MarkdownEditor.astro';
 import { hasRole } from '../../../lib/auth/guards';
 import {
   findWikiPage,
@@ -43,6 +43,23 @@ if (allowed && slug) {
 }
 if (allowed && !page && !loadError) Astro.response.status = 404;
 if (loadError) Astro.response.status = 500;
+
+let savedLabel = '尚未保存';
+if (page?.updated_at) {
+  const savedDate = new Date(page.updated_at);
+  if (!Number.isNaN(savedDate.getTime())) {
+    savedLabel = new Intl.DateTimeFormat('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+      timeZone: 'Asia/Shanghai',
+    }).format(savedDate);
+  }
+}
 
 const error = Astro.url.searchParams.get('error');
 const messages: Record<string, string> = {
@@ -148,16 +165,13 @@ const notice =
                     <input id="wiki-sort-order" name="sort_order" type="number" step="1" required value={page.sort_order} />
                   </div>
                 </div>
-                <div class="field">
+                <div class="field md-editor-field">
                   <label for="wiki-body">Markdown 正文</label>
-                  <MarkdownToolbar />
-                  <textarea id="wiki-body" name="body_md" rows="22" maxlength="50000" required>{page.body_md}</textarea>
+                  <MarkdownEditor value={page.body_md} savedLabel={savedLabel} />
                 </div>
                 <div class="wiki-editor-actions">
-                  <button type="button" class="btn btn-ghost btn-small" data-wiki-preview-button>安全预览</button>
                   <span class="field-help">原始 HTML 不会执行；图片地址仅接受 /media/wiki/ 下的配图。</span>
                 </div>
-                <div class="markdown-body wiki-preview" data-wiki-preview hidden></div>
                 <p class="form-error" data-wiki-form-error role="alert" hidden></p>
                 <div class="post-editor-actions">
                   <a class="btn btn-ghost" href={`/wiki/${page.slug}`}>查看公开页面</a>

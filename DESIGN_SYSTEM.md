@@ -231,9 +231,10 @@ MareCraft 是一个 Minecraft 服务器门户。视觉语言围绕三个关键�
 - [x] 色彩：浅色 `#edf4fa` 底/白卡片/深蓝文字/蓝 `#0d6eb8` 强调；深色 `#060b12` 底/`#0c141f` 卡片/浅色文字/亮蓝 `#58b9ff` 强调。主按钮使用深蓝渐变与白色文字，确保对比度。
 - [x] Header：玻璃质感顶栏、品牌标志、居中导航、圆角活动态；右侧为单按钮主题控件与账户入口。移动端仍使用原生 `details` 菜单与同一主题按钮。
 - [x] 主题控件：一个按钮只在 `浅色 ↔ 深色` 之间切换；无 Cookie 或旧 `system` Cookie 时默认浅色，点击后写 `mc_theme` Cookie；不使用下拉菜单和客户端脚本。
-- [x] 首页：全幅 Gale 风格 Hero（原创占位图 `public/images/gale-placeholder.svg`）、DEMO 主视觉标识、半透明服务器状态条；Hero 主按钮为「加入服务器」，点击跳转到 `/about#join` 的连接信息；Hero 下方改为 Gale 式两栏门户结构：左侧内容流（玩法特色横向大图卡 + 近期建设日志卡），右侧信息栏（服务器信息卡 + 「查看地图」入口 + 四个入口卡）。服务器信息卡展示 5 个地区地址（点击复制，香港 20:00 开放）、版本 `26.2 Fabric` 与 6 个必备 Mod；关于页「加入这个世界」展示相同数据。
+- [x] 首页：全幅 Gale 风格 Hero（原创占位图 `public/images/gale-placeholder.svg`）、DEMO 主视觉标识、半透明服务器状态条；Hero 主按钮为「加入服务器」，跳转到 `/about#join`；其右侧为「加入 QQ 官群」（群号 730743375，`mqqapi://` 群卡片链接，需已安装 QQ；仅凭群号无法生成带 key 的 `qm.qq.com` 官方分享链接）。Hero 下方为 Gale 式两栏门户结构：左侧内容流（玩法特色横向大图卡 + 近期建设日志卡），右侧为服务器状态卡 + 「查看地图」入口 + 四个入口卡。服务器状态卡由服务端实时获取 RainAPI 数据（经 DoH 解析 SRV/A 后按 IP:port 查询，45 秒缓存），5 个地区节点分别显示在线/离线/暂不可用与握手延迟（ms），在线人数单独显示（取首个在线节点）；首页不展示服务器地址、版本或 Mod 链接。服务器地址、版本 `26.2 Fabric` 与 6 个中文 Modrinth 链接只在关于页「加入这个世界」展示（5 个地区、点击复制，香港 20:00 开放）。
 - [x] 其他页面：`page-heading`、社区/地图/交通/Wiki 首页标题区、关于页 Banner 统一使用深蓝占位主视觉横幅；`portal-skin.css` 统一覆盖卡片、按钮、表单、空状态、管理台与深色页脚。
 - [x] 占位图仅为原创抽象方块场景，不是服务器实拍；关于页“非服务实拍”与首页“DEMO · 占位主视觉”继续明示。
-- [x] Markdown 编辑：Wiki 新建/编辑页正文上方提供 7 个快捷格式按钮（粗体/斜体/标题/列表/引用/链接/代码），按当前选区插入；由现有 `wiki-editor.ts` 用约 40 行原生 JS 实现，不新增依赖，不改保存/预览接口；样式 `.md-toolbar` / `.md-tool` 跟随主题 token。
-- [x] 复制地址：`src/scripts/copy-address.ts` 使用 Clipboard API，失败时回退 `execCommand('copy')`；复制成功/失败有按钮文字与 `role=status` 提示；首页/关于页加载同源本地小脚本，/thanks 保持 0 JS。
-- [x] 验收：`npm run check` 144 文件 0 errors；Vitest 48/48；Playwright 73/73；axe 45 页/主题/视口组合 0 违规；首页/关于/Wiki/账户、light/dark、390px 截图位于 `reports/redesign`。
+- [x] Markdown 编辑：Wiki 新建/编辑页改为分栏编辑器：左侧源码带行号，右侧服务端安全预览（260ms 防抖，复用 `/api/wiki/preview`）；工具栏共 21 个纯 SVG 图标按钮（16 个格式动作 + 分栏/源码/预览/全屏/帮助），全部无可见文字并带 `title` 与 `aria-label`；底栏有字数统计、上次保存时间、滚动同步开关与回到顶部。使用原生 JS，无新增依赖，未改保存/预览 API。
+- [x] 服务器地址与复制：`src/scripts/copy-address.ts` 使用 Clipboard API，失败时回退 `execCommand('copy')`；复制成功/失败有按钮文字与 `role=status` 提示；地址与复制只在关于页加载同源本地小脚本，首页与 /thanks 保持 0 JS。
+- [x] 悬停与动效：修复 `portal-skin.css` 覆盖 ghost hover 导致背景不变的问题；主按钮保持渐变并以 `filter`/`box-shadow` 过渡，按钮/主题/工具栏/Mod 链接统一 180ms 过渡；玩法卡片 220ms 过渡 + 图片 1.06 缩放 + 标题变色；`prefers-reduced-motion` 下关闭位移和缩放。
+- [x] 验收：`npm run check` 146 文件 0 errors；Vitest 48/48；Playwright 73/73；axe 45 页/主题/视口组合 0 违规；首页/关于/Wiki/账户、light/dark、390px 截图位于 `reports/redesign`。

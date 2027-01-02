@@ -4799,37 +4799,6 @@
   resize: vertical;
 }
 
-.md-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0.15rem 0 0.1rem;
-}
-
-.md-toolbar-label {
-  margin-right: 0.15rem;
-  color: var(--muted);
-  font-size: 0.68rem;
-}
-
-.md-tool {
-  padding: 0.28rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 0.7rem;
-  line-height: 1.2;
-}
-
-.md-tool:hover,
-.md-tool:focus-visible {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-
 .wiki-nav-form .field input:focus,
 .wiki-nav-form .field select:focus,
 .wiki-page-form .field input:focus,

@@ -123,7 +123,9 @@ import { gameplayExamples, relatedLinks, site } from '../data/site';
             <dt>必备 Mod</dt>
             <dd>
               <span class="mod-list">
-                {site.server.mods.map((mod) => <span class="mod-chip">{mod}</span>)}
+                {site.server.mods.map((mod) => (
+                  <a class="mod-chip" href={mod.url} target="_blank" rel="noreferrer">{mod.name}</a>
+                ))}
               </span>
             </dd>
           </div>

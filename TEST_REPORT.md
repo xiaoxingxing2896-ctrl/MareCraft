@@ -437,19 +437,21 @@ Phase 8 未新增业务代码、数据库迁移或 E2E 断言，完成以下交�
 - [src/pages/index.astro](src/pages/index.astro)：按 Gale 结构重排首页——全幅 Hero（增加“DEMO · 占位主视觉”标识和占位图说明）下方改为两栏：左侧内容流（带图玩法卡 + 近期建设），右侧信息栏（服务器信息 + 四个入口卡）；移除旧右侧世界网格面板，四个门户、玩法卡、近期建设、服务器信息全部保留。
 - [src/layouts/BaseLayout.astro](src/layouts/BaseLayout.astro)：加载视觉皮肤并更新 `theme-color`。
 
-2027-01-02 增量调整（入口与编辑器）：Hero 主按钮改为「加入服务器」，点击跳转到 `/about#join` 的连接信息页；「查看地图」移至右侧服务器信息卡，「了解服务器」按钮移除；同步更新 `REQUIREMENTS.md` / `IMPLEMENTATION_STATUS.md` 的 HOME-01 口径。Wiki 新建与编辑页的 Markdown 正文上方新增 7 个快捷格式按钮（粗体/斜体/标题/列表/引用/链接/代码），由现有 [src/scripts/wiki-editor.ts](src/scripts/wiki-editor.ts) 增加约 40 行原生 JS 处理选区插入，未新增依赖，未改保存、预览或 API。
+2027-01-02 增量调整（入口与编辑器）：Hero 主按钮改为「加入服务器」，点击跳转到 `/about#join` 的连接信息页；「查看地图」移至右侧服务器信息卡，「了解服务器」按钮移除；同步更新 `REQUIREMENTS.md` / `IMPLEMENTATION_STATUS.md` 的 HOME-01 口径。Wiki 编辑器随后改为分栏 Markdown 编辑器（详见下方最新调整）。
 
-2027-01-02 增量调整（服务器资料、复制与主题）：用户补充 5 个地区节点（浙江 `zj`、江苏 `js`、山东 `sd`、湖北 `hb`、香港 `hk`，域名 `worldeternal.xyz`；香港 20:00 开放）、版本 `26.2 Fabric` 与 6 个必备 Mod。数据写入 [src/data/site.ts](src/data/site.ts)，首页与关于页通过 [src/components/ServerAddressList.astro](src/components/ServerAddressList.astro) 展示可点击复制的地址；[src/scripts/copy-address.ts](src/scripts/copy-address.ts) 使用 Clipboard API 并在失败时回退 `execCommand('copy')`，提供按钮文字与 `role=status` 提示。主题按钮移除「跟随系统」，只切换浅色/深色，默认浅色；未修改保存/预览/业务 API/权限。
+2027-01-02 增量调整（服务器资料、复制与主题）：用户补充 5 个地区节点（浙江 `zj`、江苏 `js`、山东 `sd`、湖北 `hb`、香港 `hk`，域名 `worldeternal.xyz`；香港 20:00 开放）、版本 `26.2 Fabric` 与 6 个必备 Mod。数据写入 [src/data/site.ts](src/data/site.ts)，关于页通过 [src/components/ServerAddressList.astro](src/components/ServerAddressList.astro) 展示可点击复制的地址（首页不展示服务器地址）；[src/scripts/copy-address.ts](src/scripts/copy-address.ts) 使用 Clipboard API 并在失败时回退 `execCommand('copy')`，提供按钮文字与 `role=status` 提示。主题按钮移除「跟随系统」，只切换浅色/深色，默认浅色；未修改保存/预览/业务 API/权限。
 
-验证结果：`npm run check`（144 文件，0 errors）、`npm test`（48/48）、`npm run test:e2e`（73/73，最终全量）、axe 45 个页面/主题/视口组合 0 违规。新增/调整的站点 UI 测试验证：
+2027-01-02 最新调整（当前状态）：Hero「加入服务器」右侧新增「加入 QQ 官群」按钮（群号 730743375，`mqqapi://card/show_pslcard?...` 群卡片协议，需已安装 QQ；仅凭群号无法生成带 key 的 `qm.qq.com` 官方分享链接）。首页右侧改为实时服务器状态：服务端经 DoH 解析各节点 SRV/A 后调用 RainAPI（`rainapi.top/api/mc_server`），5 个地区节点分别显示在线/离线/暂不可用与握手延迟（ms），当前在线人数单独显示（取首个在线节点）；结果缓存 45 秒，首页仍为 0 JS，首页不展示服务器地址、版本或 Mod 链接。关于页保留 5 个地区地址、版本 `26.2 Fabric`、6 个中文 Modrinth 链接与点击复制（Clipboard API + `execCommand` 回退）。Wiki 新建/编辑页改为分栏 Markdown 编辑器：左侧源码带行号，右侧通过现有 `/api/wiki/preview` 实时安全预览；工具栏共 21 个纯 SVG 图标按钮（16 个格式动作 + 分栏/源码/预览/全屏/帮助），全部带 `title` 与 `aria-label`；支持字数统计、上次保存时间、滚动同步开关与回到顶部；仍为原生 JS，无新依赖，未改保存 API/权限。交互样式修复 ghost hover 被皮肤覆盖的问题，主按钮保持渐变并过渡 `filter`/`box-shadow`，按钮/主题/工具栏/Mod 链接统一过渡；玩法卡片增加过渡、上浮、图片缩放与标题变色，并尊重 `prefers-reduced-motion`。
+
+验证结果：`npm run check`（146 文件，0 errors）、`npm test`（48/48）、`npm run test:e2e`（73/73，最终全量）、axe 45 个页面/主题/视口组合 0 违规。新增/调整的站点 UI 测试验证：
 
 - 首次访问无主题 Cookie 时默认 `data-theme="light"`（即使系统为深色）且不写 Cookie；旧 `system` Cookie 也回退浅色；按钮不出现「跟随系统」。
 - 单按钮在浅色/深色之间切换；Cookie 与刷新持久化正确。
 - 移动菜单仍显示主题按钮；其他既有功能测试全部通过。
-- 首页 Hero 仅保留「加入服务器」主按钮，侧栏「查看地图」仍指向 `/map`，页面不再有「了解服务器」。
-- 首页/关于页展示 5 个地区地址、`26.2 Fabric`、6 个必备 Mod 与香港 20:00 开放备注；Hero「加入服务器」指向 `/about#join`，任一地址按钮点击后剪贴板写入对应域名，按钮显示「已复制」并出现状态提示。
-- 首页/关于页仅加载同源 `/_astro/` 小脚本，无内联脚本与外部 CDN；`/thanks` 保持 0 JS。
-- Wiki 编辑器工具栏能把选区包成粗体/链接，并在行首插入 Markdown 标题；后续预览、创建、上传/删除配图流程不变。
+- 首页 Hero 为「加入服务器」+「加入 QQ 官群」两个按钮：前者指向 `/about#join`，后者为群 730743375 的 `mqqapi://` 群卡片链接；侧栏「查看地图」仍指向 `/map`，页面不再有「了解服务器」。
+- 首页右侧展示 5 个节点的状态/延迟与单独的在线人数，不展示服务器地址、版本或 Mod 链接；关于页展示 5 个地区地址、版本、6 个中文 Modrinth 链接与香港 20:00 开放备注，点击地址后剪贴板写入对应域名并显示「已复制」。
+- 首页与 `/thanks` 保持 0 JS；关于页仅加载同源 `/_astro/` 复制地址小脚本，无内联脚本与外部 CDN。
+- Wiki 编辑器验证：工具栏 21 个按钮全部为纯 SVG 图标（无可见文字）、均带 `title` 与 `aria-label`；工具栏把选区包成粗体/链接、行首插入 Markdown 标题；行号、字数统计随输入更新；实时预览转义 `<script>` 并过滤 `javascript:` 链接；分栏/源码/预览切换、全屏/Esc、帮助面板与滚动同步开关可用；后续创建、上传/删除配图流程不变。
 
 视觉证据（本机，不进入 Git）：`reports/redesign/home-light.png`、`reports/redesign/home-dark.png`、`reports/redesign/home-mobile-light.png`、`reports/redesign/about-dark.png`、`reports/redesign/about-mobile-light.png`、`reports/redesign/wiki-dark.png`、`reports/redesign/wiki-editor-light.png`、`reports/redesign/map-dark.png`、`reports/redesign/account-dark.png`。
 

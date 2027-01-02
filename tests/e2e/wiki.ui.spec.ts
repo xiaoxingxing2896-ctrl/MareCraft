@@ -117,6 +117,18 @@ test.describe('Phase 5 Wiki reader and CMS pages', () => {
       expect(cmsResponse?.headers()['x-robots-tag']).toContain('noindex');
 
       await page.goto('/wiki/edit/new', { waitUntil: 'networkidle' });
+      const toolbarButtons = page.locator('.md-editor-toolbar button');
+      await expect(toolbarButtons).toHaveCount(21);
+      expect(
+        await toolbarButtons.evaluateAll((buttons) =>
+          buttons.every(
+            (button) =>
+              (button.textContent ?? '').trim() === '' &&
+              Boolean(button.querySelector('svg.md-icon')) &&
+              Boolean(button.getAttribute('aria-label')),
+          ),
+        ),
+      ).toBe(true);
       await page.locator('#wiki-section').selectOption('start');
       await page.locator('#wiki-slug').fill(slug);
       await page.locator('#wiki-title').fill(title);
@@ -132,17 +144,38 @@ test.describe('Phase 5 Wiki reader and CMS pages', () => {
       await page.locator('[data-md-action="link"]').click();
       await expect(bodyInput).toHaveValue('[文档](https://)');
       await bodyInput.fill('标题');
-      await page.locator('[data-md-action="heading"]').click();
+      await page.locator('[data-md-action="h2"]').click();
       await expect(bodyInput).toHaveValue('## 标题');
       await page.locator('#wiki-body').fill(body);
 
-      await page.locator('[data-wiki-preview-button]').click();
+      await expect(page.locator('[data-md-count]')).toHaveText(String(body.length));
+      expect(await page.locator('[data-md-lines]').evaluate((element) => element.textContent)).toBe(
+        '1\n2\n3\n4\n5\n6\n7',
+      );
       const preview = page.locator('[data-wiki-preview]');
       await expect(preview).toBeVisible();
       await expect(preview.locator('h2')).toHaveText('预览标题');
       await expect(preview).toContainText('<script>alert(1)</script>');
       await expect(preview.locator('script')).toHaveCount(0);
       await expect(preview.locator('a[href^="javascript:"]')).toHaveCount(0);
+
+      await page.locator('[data-md-view="preview"]').click();
+      await expect(page.locator('[data-md-editor]')).toHaveAttribute('data-view', 'preview');
+      await expect(page.locator('.md-editor-source')).toBeHidden();
+      await page.locator('[data-md-view="split"]').click();
+      await expect(page.locator('.md-editor-source')).toBeVisible();
+      await page.locator('[data-md-fullscreen]').click();
+      await expect(page.locator('[data-md-editor]')).toHaveClass(/is-fullscreen/);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-md-editor]')).not.toHaveClass(/is-fullscreen/);
+      await page.locator('[data-md-help-toggle]').click();
+      await expect(page.locator('[data-md-help]')).toBeVisible();
+      await page.locator('[data-md-help-toggle]').click();
+      await expect(page.locator('[data-md-help]')).toBeHidden();
+      await expect(page.locator('[data-md-scroll-sync]')).toContainText('禁用滚动同步');
+      await page.locator('[data-md-scroll-sync]').click();
+      await expect(page.locator('[data-md-scroll-sync]')).toContainText('启用滚动同步');
+      await page.locator('[data-md-scroll-sync]').click();
 
       await Promise.all([
         page.waitForURL(new RegExp(`/wiki/edit/${slug}\\?created=1$`)),
